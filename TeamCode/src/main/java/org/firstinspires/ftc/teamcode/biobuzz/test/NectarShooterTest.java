@@ -1,8 +1,11 @@
 package org.firstinspires.ftc.teamcode.biobuzz.test;
 
 import com.qualcomm.hardware.lynx.LynxModule;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 import org.firstinspires.ftc.teamcode.biobuzz.opmode.ShootAutoCompleteState;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Intake;
@@ -13,10 +16,10 @@ import java.util.List;
 
 //@Disabled
 
+@Disabled
+@TeleOp(name = "Nectar Shooter Test", group = "BioBuzz Test")
 
-@TeleOp(name = "Pollen Shooter Test", group = "BioBuzz Test")
-
-public class ShooterTest extends LinearOpMode {
+public class NectarShooterTest extends LinearOpMode {
 
     private Intake intake;
     Shooter shooter;
@@ -30,20 +33,19 @@ public class ShooterTest extends LinearOpMode {
 
         shooter = new Shooter(hardwareMap,
                 this,
-                "pollenFlywheel",
-                Shooter.kPPollen,
-                Shooter.kIPollen,
-                Shooter.kDPollen,
-                Shooter.kFPollen,
-                Shooter.kTargetSpeedFarFarPollen,
-                Shooter.kTargetSpeedFarPollen,
-                Shooter.kTargetSpeedMediumPollen,
-                Shooter.kTargetSpeedNearPollen);
-
+                "nectarFlywheel",
+                Shooter.kPNectar,
+                Shooter.kINectar,
+                Shooter.kDNectar,
+                Shooter.kFNectar,
+                Shooter.kTargetSpeedFarFarNectar,
+                Shooter.kTargetSpeedFarNectar,
+                Shooter.kTargetSpeedMediumNectar,
+                Shooter.kTargetSpeedNearNectar);
+        shooter.setMotorDirection(DcMotorSimple.Direction.REVERSE);
         telemetry.addLine("Initializing intake");
         telemetry.update();
         intake = new Intake(hardwareMap, this);
-
         telemetry.addLine("Initializing triggers");
         telemetry.update();
         triggers = new TriggerGroup(hardwareMap);

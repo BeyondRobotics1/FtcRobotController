@@ -20,22 +20,22 @@ public class ShooterGroup {
                 Shooter.kTargetSpeedMediumPollen,
                 Shooter.kTargetSpeedNearPollen);
 
-//        nectarShooter = new Shooter(hardwareMap,
-//                linearOpMode,
-//                "nectarFlywheel",
-//                Shooter.kPNectar,
-//                Shooter.kINectar,
-//                Shooter.kDNectar,
-//                Shooter.kFNectar,
-//                Shooter.kTargetSpeedFarFarNectar,
-//                Shooter.kTargetSpeedFarNectar,
-//                Shooter.kTargetSpeedMediumNectar,
-//                Shooter.kTargetSpeedNearNectar);
+        nectarShooter = new Shooter(hardwareMap,
+                linearOpMode,
+                "nectarFlywheel",
+                Shooter.kPNectar,
+                Shooter.kINectar,
+                Shooter.kDNectar,
+                Shooter.kFNectar,
+                Shooter.kTargetSpeedFarFarNectar,
+                Shooter.kTargetSpeedFarNectar,
+                Shooter.kTargetSpeedMediumNectar,
+                Shooter.kTargetSpeedNearNectar);
     }
 
     public void doFlyWheelPID(){
         pollenShooter.doFlyWheelPID();
-        //nectarShooter.doFlyWheelPID();
+        nectarShooter.doFlyWheelPID();
     }
 
     public void stop(){
@@ -46,13 +46,13 @@ public class ShooterGroup {
     public void setPower(double power)
     {
         pollenShooter.setPower(power);
-        //nectarShooter.setPower(power);
+        nectarShooter.setPower(power);
     }
 
     public void setShootingLocation(Shooter.ShootingLocation position)
     {
         pollenShooter.setShootingLocation(position);
-       // nectarShooter.setShootingLocation(position);
+        nectarShooter.setShootingLocation(position);
     }
 
     public double getTotalCurrentAmps() {

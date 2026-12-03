@@ -24,6 +24,7 @@ public class VeclocityPIDFShooterTest extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
+
         shooter = new VelocityPIDFShooter(
                 hardwareMap,
                 this,

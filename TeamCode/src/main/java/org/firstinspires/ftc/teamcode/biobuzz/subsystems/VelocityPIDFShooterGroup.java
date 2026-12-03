@@ -19,15 +19,14 @@ public class VelocityPIDFShooterGroup {
                 Shooter.kTargetSpeedNearPollen);
 
         // Enable when the nectar flywheel is installed and configured.
-//        nectarShooter = new VelocityPIDFShooter(
-//                hardwareMap,
-//                linearOpMode,
-//                "nectarFlywheel",
-//                Shooter.kTargetSpeedFarFarNectar,
-//                Shooter.kTargetSpeedFarNectar,
-//                Shooter.kTargetSpeedMediumNectar,
-//                Shooter.kTargetSpeedNearNectar);
-        nectarShooter = null;
+        nectarShooter = new VelocityPIDFShooter(
+                hardwareMap,
+                linearOpMode,
+                "nectarFlywheel",
+                Shooter.kTargetSpeedFarFarNectar,
+                Shooter.kTargetSpeedFarNectar,
+                Shooter.kTargetSpeedMediumNectar,
+                Shooter.kTargetSpeedNearNectar);
     }
 
     public void doFlyWheelPID() {
@@ -65,6 +64,16 @@ public class VelocityPIDFShooterGroup {
             totalCurrent += nectarShooter.getCurrentAmps();
         }
         return totalCurrent;
+    }
+
+    public VelocityPIDFShooter getPollenShooter()
+    {
+        return pollenShooter;
+    }
+
+    public VelocityPIDFShooter getNectarShooter()
+    {
+        return nectarShooter;
     }
 
     public boolean isPollenFlyWheelReady() {

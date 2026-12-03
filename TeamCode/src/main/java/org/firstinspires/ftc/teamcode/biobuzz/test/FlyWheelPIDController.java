@@ -74,7 +74,7 @@ public class FlyWheelPIDController  extends LinearOpMode {
             {
                 flywheel = hardwareMap.get(DcMotorEx.class, "nectarFlywheel");
 
-                flywheel.setDirection(DcMotorSimple.Direction.REVERSE);
+                flywheel.setDirection(DcMotorSimple.Direction.FORWARD);
 
                 flywheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
             }

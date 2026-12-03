@@ -81,11 +81,11 @@ public class Intake {
         else if (intakeMode == org.firstinspires.ftc.teamcode.biobuzz.subsystems.Intake.IntakeMode.OUT) {
 
             //outtake(0.5);
-            intakeMotor.setPower(0.4);
-            transferMotor.setPower(-0.4);
+            intakeMotor.setPower(0.5);
+            transferMotor.setPower(0);//-0.4
         }
         else if (intakeMode == org.firstinspires.ftc.teamcode.biobuzz.subsystems.Intake.IntakeMode.FEED) {
-            intake(0.7);//1
+            intake(0.9);//1
         }
         else if (intakeMode == org.firstinspires.ftc.teamcode.biobuzz.subsystems.Intake.IntakeMode.SLOW_FEED)
         {

@@ -4,6 +4,7 @@ import com.arcrobotics.ftclib.controller.PIDController;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.Range;
 
@@ -94,6 +95,8 @@ public class Shooter {
         this.mode = mode;
         flywheel = hardwareMap.get(DcMotorEx.class, motorName);
         flywheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        flywheel.setDirection(DcMotorSimple.Direction.REVERSE);
+
 
         kP = initKP;
         kI = initKI;
@@ -111,6 +114,11 @@ public class Shooter {
 
         isFlyWheelReady = false;
     }
+
+    public void setMotorDirection(DcMotorSimple.Direction direction){
+        flywheel.setDirection(direction);
+    }
+
 
     public void setPIDParameters(double newKP, double newKI, double newKD, double newKF){
         kP = newKP;
