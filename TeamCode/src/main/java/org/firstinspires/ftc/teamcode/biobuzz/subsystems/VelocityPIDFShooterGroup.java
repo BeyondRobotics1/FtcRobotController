@@ -7,6 +7,8 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 public class VelocityPIDFShooterGroup {
     private final VelocityPIDFShooter pollenShooter;
     private final VelocityPIDFShooter nectarShooter;
+    private boolean nectarShooterEnabled;
+    private boolean pollenShooterEnabled;
 
     public VelocityPIDFShooterGroup(HardwareMap hardwareMap, LinearOpMode linearOpMode) {
         pollenShooter = new VelocityPIDFShooter(
@@ -27,42 +29,77 @@ public class VelocityPIDFShooterGroup {
                 Shooter.kTargetSpeedFarNectar,
                 Shooter.kTargetSpeedMediumNectar,
                 Shooter.kTargetSpeedNearNectar);
+
+        //by default, shooters are enabled
+        pollenShooterEnabled = true;
+        nectarShooterEnabled = true;
     }
 
     public void doFlyWheelPID() {
-        pollenShooter.doFlyWheelPID();
-        if (nectarShooter != null) {
+
+        if(pollenShooterEnabled)
+            pollenShooter.doFlyWheelPID();
+
+        if (nectarShooterEnabled) {
             nectarShooter.doFlyWheelPID();
         }
     }
 
     public void stop() {
         pollenShooter.stop();
-        if (nectarShooter != null) {
-            nectarShooter.stop();
-        }
+        nectarShooter.stop();
     }
 
     /** Sets a normalized velocity request for each installed flywheel. */
     public void setPower(double normalizedSpeed) {
-        pollenShooter.setPower(normalizedSpeed);
-        if (nectarShooter != null) {
+
+        if(pollenShooterEnabled)
+            pollenShooter.setPower(normalizedSpeed);
+
+        if (nectarShooterEnabled) {
             nectarShooter.setPower(normalizedSpeed);
         }
     }
 
+    //enable disable pollen shooter
+    public void enablePollenShooter(boolean tf)
+    {
+        pollenShooterEnabled = tf;
+    }
+
+    public void togglePollenShooter()
+    {
+        pollenShooterEnabled = !pollenShooterEnabled;
+    }
+
+    //enable disable nectar shooter
+    public void enableNectarShooter(boolean tf)
+    {
+        nectarShooterEnabled = tf;
+    }
+
+    public void toggleNectarShooter()
+    {
+        nectarShooterEnabled = !nectarShooterEnabled;
+    }
+
     public void setShootingLocation(VelocityPIDFShooter.ShootingLocation position) {
-        pollenShooter.setShootingLocation(position);
-        if (nectarShooter != null) {
+
+        if(pollenShooterEnabled)
+            pollenShooter.setShootingLocation(position);
+
+        if (nectarShooterEnabled) {
             nectarShooter.setShootingLocation(position);
         }
     }
 
     public double getTotalCurrentAmps() {
         double totalCurrent = pollenShooter.getCurrentAmps();
-        if (nectarShooter != null) {
+
+        if (nectarShooterEnabled) {
             totalCurrent += nectarShooter.getCurrentAmps();
         }
+
         return totalCurrent;
     }
 
@@ -77,10 +114,11 @@ public class VelocityPIDFShooterGroup {
     }
 
     public boolean isPollenFlyWheelReady() {
-        return pollenShooter.getIsFlyWheelReady();
+
+        return pollenShooterEnabled && pollenShooter.getIsFlyWheelReady();
     }
 
     public boolean isNectarFlyWheelReady() {
-        return nectarShooter != null && nectarShooter.getIsFlyWheelReady();
+        return nectarShooterEnabled && nectarShooter.getIsFlyWheelReady();
     }
 }

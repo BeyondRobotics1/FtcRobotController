@@ -6,13 +6,13 @@ public class Trigger {
 
     /*for nectar
     nectar open position: 0.0
-    nectar close position: 0.21
+    nectar close position: 0.23
       for pollen
-    pollen open position: 0.03
-    pollen close position: 0.27
+    pollen open position: 0.2
+    pollen close position: 0.
     */
-    public static final double NECTAR_TRIGGER_OPEN_POSITION = 0.23;
-    public static final double NECTAR_TRIGGER_CLOSED_POSITION = 0;
+    public static final double NECTAR_TRIGGER_OPEN_POSITION = 0;
+    public static final double NECTAR_TRIGGER_CLOSED_POSITION = 0.23;
 
     public static final double POLLEN_TRIGGER_OPEN_POSITION = 0.2;
     public static final double POLLEN_TRIGGER_CLOSED_POSITION = 0.;

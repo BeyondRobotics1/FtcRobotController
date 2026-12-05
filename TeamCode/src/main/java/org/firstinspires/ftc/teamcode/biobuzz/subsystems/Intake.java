@@ -71,7 +71,7 @@ public class Intake {
         else if(intakeMode == org.firstinspires.ftc.teamcode.biobuzz.subsystems.Intake.IntakeMode.TRANSFER_ONLY)
         {
             intakeMotor.setPower(0);
-            transferMotor.setPower(-9);//
+            transferMotor.setPower(-0.9);//
         }
         else if(intakeMode == org.firstinspires.ftc.teamcode.biobuzz.subsystems.Intake.IntakeMode.INTAKE_ONLY)
         {
@@ -85,7 +85,7 @@ public class Intake {
             transferMotor.setPower(0);//-0.4
         }
         else if (intakeMode == org.firstinspires.ftc.teamcode.biobuzz.subsystems.Intake.IntakeMode.FEED) {
-            intake(0.9);//1
+            intake(0.8);//0.7
         }
         else if (intakeMode == org.firstinspires.ftc.teamcode.biobuzz.subsystems.Intake.IntakeMode.SLOW_FEED)
         {
@@ -93,7 +93,7 @@ public class Intake {
         }
         else if (intakeMode == org.firstinspires.ftc.teamcode.biobuzz.subsystems.Intake.IntakeMode.MEDIUM_FEED)
         {
-            intake(0.8);
+            intake(0.7);
         }
         else {
             intakeMotor.setPower(0);

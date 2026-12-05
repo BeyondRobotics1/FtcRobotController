@@ -22,6 +22,7 @@ public class TriggerTest extends LinearOpMode {
         telemetry.addData("gamepad1.y", "Nectar Trigger" );
         telemetry.addData("gamepad1.a", "Open." );
         telemetry.addData("gamepad1.b", "Close" );
+        telemetry.update();
 
         waitForStart();
 

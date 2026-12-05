@@ -7,16 +7,16 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 import org.firstinspires.ftc.teamcode.biobuzz.opmode.ShootAutoCompleteState;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Intake;
-import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.TriggerGroup;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.VelocityPIDFShooter;
+import org.firstinspires.ftc.teamcode.biobuzz.subsystems.VelocityPIDFShooterGroup;
 
 import java.util.List;
 
-@TeleOp(name = "Pollen Velocity PIDF Shooter Test", group = "BioBuzz Test")
+@TeleOp(name = "Velocity PIDF Shooter Test", group = "BioBuzz Test")
 public class VeclocityPIDFShooterTest extends LinearOpMode {
     private Intake intake;
-    private VelocityPIDFShooter shooter;
+    private VelocityPIDFShooterGroup shooters;
     private TriggerGroup triggers;
 
     private boolean isIntakeOn;
@@ -25,14 +25,7 @@ public class VeclocityPIDFShooterTest extends LinearOpMode {
     @Override
     public void runOpMode() throws InterruptedException {
 
-        shooter = new VelocityPIDFShooter(
-                hardwareMap,
-                this,
-                "pollenFlywheel",
-                Shooter.kTargetSpeedFarFarPollen,
-                Shooter.kTargetSpeedFarPollen,
-                Shooter.kTargetSpeedMediumPollen,
-                Shooter.kTargetSpeedNearPollen);
+        shooters = new VelocityPIDFShooterGroup(hardwareMap, this);
 
         telemetry.addLine("Initializing intake");
         telemetry.update();
@@ -47,12 +40,14 @@ public class VeclocityPIDFShooterTest extends LinearOpMode {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
         }
 
-        PIDFCoefficients pidf = shooter.getPIDParameters();
+        PIDFCoefficients pidf = shooters.getPollenShooter().getPIDParameters();
         telemetry.addData("Hub velocity PIDF", "P %.4f  I %.4f  D %.4f  F %.4f",
                 pidf.p, pidf.i, pidf.d, pidf.f);
         telemetry.addLine("Right bumper: toggle intake");
         telemetry.addLine("Right trigger: reverse intake");
         telemetry.addLine("Left bumper: open triggers");
+        telemetry.addLine("x: toggle nectar shooter");
+        telemetry.addLine("y: toggle pollen shooter");
         telemetry.update();
 
         waitForStart();
@@ -67,14 +62,22 @@ public class VeclocityPIDFShooterTest extends LinearOpMode {
             hubs.forEach(LynxModule::clearBulkCache);
 
             intakeOp();
-            shooter.doFlyWheelPID();
+            shooters.doFlyWheelPID();
 
-            telemetry.addData("Flywheel current (A)", "%.2f", shooter.getCurrentAmps());
-            telemetry.addData("Flywheel reported power", "%.2f", shooter.getAppliedPower());
+            if(gamepad1.xWasPressed())
+                shooters.toggleNectarShooter();
+
+            if(gamepad1.yWasPressed())
+                shooters.togglePollenShooter();
+
+            telemetry.addData("Pollen flywheel current (A)", "%.2f", shooters.getPollenShooter().getCurrentAmps());
+            telemetry.addData("Pollen flywheel reported power", "%.2f", shooters.getNectarShooter().getAppliedPower());
+            telemetry.addData("Nectar flywheel current (A)", "%.2f", shooters.getNectarShooter().getCurrentAmps());
+            telemetry.addData("Nectar flywheel reported power", "%.2f", shooters.getNectarShooter().getAppliedPower());
             telemetry.update();
         }
 
-        shooter.stop();
+        shooters.stop();
     }
 
     private void intakeOp() {
@@ -106,12 +109,12 @@ public class VeclocityPIDFShooterTest extends LinearOpMode {
         final double warmupSpeed = 0.65;
 
         for (int step = 1; step <= warmupSteps && !isStopRequested(); step++) {
-            shooter.setPower(warmupSpeed * step / warmupSteps);
+            shooters.setPower(warmupSpeed * step / warmupSteps);
             sleep(25);
         }
 
         for (int i = 0; i < 30 && !isStopRequested(); i++) {
-            shooter.doFlyWheelPID();
+            shooters.doFlyWheelPID();
             sleep(10);
         }
     }
