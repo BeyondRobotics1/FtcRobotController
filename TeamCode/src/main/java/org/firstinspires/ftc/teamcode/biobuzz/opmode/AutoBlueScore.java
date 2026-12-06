@@ -64,8 +64,8 @@ public class AutoBlueScore extends LinearOpMode {
         while (!isStarted() && !isStopRequested()) {
 
             follower.update();
-            telemetry.addLine("Auto RED SCORE selected");
-            telemetry.addLine("Auto RED SCORE selected");
+            telemetry.addLine("Auto BLUE SCORE selected");
+            telemetry.addLine("Auto BLUE SCORE selected");
             displayPose();
         }
 
