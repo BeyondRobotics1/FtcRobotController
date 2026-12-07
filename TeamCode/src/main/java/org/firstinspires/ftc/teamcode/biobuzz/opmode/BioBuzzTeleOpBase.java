@@ -15,6 +15,7 @@ import org.firstinspires.ftc.teamcode.biobuzz.subsystems.TriggerGroup;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Turret;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.VelocityPIDFShooter;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.VelocityPIDFShooterGroup;
+import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Wedge;
 
 import java.util.List;
 
@@ -36,6 +37,7 @@ public abstract class BioBuzzTeleOpBase extends LinearOpMode {
     private TriggerGroup triggers;
     private Turret turret;
     private PowerManager powerManager;
+    private Wedge wedge;
 
     private Timer gameTimer;
     private Gamepad.RumbleEffect strongRumbleEffect;
@@ -114,6 +116,7 @@ public abstract class BioBuzzTeleOpBase extends LinearOpMode {
             intakeOp();
             turretOp();
             shootOp();
+            wedgeOp();
             doRumble();
 
             //powerManager.addTelemetry(telemetry);
@@ -269,6 +272,13 @@ public abstract class BioBuzzTeleOpBase extends LinearOpMode {
             shooters.stop();
         }
     }
+    private void wedgeOp(){
+        if(gamepad1.a){
+            wedge.down();
+        } else {
+            wedge.up();
+        }
+  }
 
     private void doRumble() {
         if (gameTimer.getElapsedTimeSeconds() >= 80 && rumbleEndgame == 0) {
@@ -299,6 +309,7 @@ public abstract class BioBuzzTeleOpBase extends LinearOpMode {
         telemetry.addLine("Initializing shooters");
         telemetry.update();
         shooters = new VelocityPIDFShooterGroup(hardwareMap, this);
+        shooters.enablePollenShooter(false);
 
         telemetry.addLine("Initializing intake");
         telemetry.update();
@@ -307,7 +318,7 @@ public abstract class BioBuzzTeleOpBase extends LinearOpMode {
         telemetry.addLine("Initializing triggers");
         telemetry.update();
         triggers = new TriggerGroup(hardwareMap);
-
+        wedge = new Wedge(hardwareMap);
         powerManager = new PowerManager(hardwareMap);
 
         gameTimer = new Timer();
