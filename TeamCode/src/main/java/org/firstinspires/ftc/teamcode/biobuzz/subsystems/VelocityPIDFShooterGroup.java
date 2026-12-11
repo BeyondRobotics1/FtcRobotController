@@ -69,7 +69,11 @@ public class VelocityPIDFShooterGroup {
 
     public void togglePollenShooter()
     {
+
         pollenShooterEnabled = !pollenShooterEnabled;
+
+        if(!pollenShooterEnabled)
+            pollenShooter.stop();
     }
 
     //enable disable nectar shooter
@@ -81,16 +85,27 @@ public class VelocityPIDFShooterGroup {
     public void toggleNectarShooter()
     {
         nectarShooterEnabled = !nectarShooterEnabled;
+
+        if(!nectarShooterEnabled)
+            nectarShooter.stop();
+    }
+
+    public void setPollenShootingLocation(VelocityPIDFShooter.ShootingLocation position)
+    {
+        if(pollenShooterEnabled)
+            pollenShooter.setShootingLocation(position);
+    }
+
+    public void setNectarShootingLocation(VelocityPIDFShooter.ShootingLocation position)
+    {
+        if(nectarShooterEnabled)
+            nectarShooter.setShootingLocation(position);
     }
 
     public void setShootingLocation(VelocityPIDFShooter.ShootingLocation position) {
 
-        if(pollenShooterEnabled)
-            pollenShooter.setShootingLocation(position);
-
-        if (nectarShooterEnabled) {
-            nectarShooter.setShootingLocation(position);
-        }
+        setPollenShootingLocation(position);
+        setNectarShootingLocation(position);
     }
 
     public double getTotalCurrentAmps() {

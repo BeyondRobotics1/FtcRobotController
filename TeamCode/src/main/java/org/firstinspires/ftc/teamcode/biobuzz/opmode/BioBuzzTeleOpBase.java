@@ -318,7 +318,12 @@ public abstract class BioBuzzTeleOpBase extends LinearOpMode {
         telemetry.addLine("Initializing triggers");
         telemetry.update();
         triggers = new TriggerGroup(hardwareMap);
+
+        telemetry.addLine("Initializing wedge");
         wedge = new Wedge(hardwareMap);
+        wedge.up();
+
+
         powerManager = new PowerManager(hardwareMap);
 
         gameTimer = new Timer();

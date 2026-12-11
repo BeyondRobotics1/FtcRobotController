@@ -27,9 +27,9 @@ public class IMULocalizer {
     public static final double BLUE_LEFT_Y_LIMIT_INCHES = RED_RIGHT_Y_LIMIT_INCHES;//
 
 
-    public static final double FAR_FAR_ZONE_DISTANCE_INCHES = 82;//80;
-    public static final double FAR_ZONE_DISTANCE_INCHES = 66;//80;
-    public static final double MEDIUM_ZONE_DISTANCE_INCHES = 52;//44;
+    public static final double FAR_FAR_ZONE_DISTANCE_INCHES = 80;//80;
+    public static final double FAR_ZONE_DISTANCE_INCHES = 70;//80;
+    public static final double MEDIUM_ZONE_DISTANCE_INCHES = 60;//44;
 
 
     LinearOpMode mode;

@@ -6,18 +6,23 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 import org.firstinspires.ftc.teamcode.biobuzz.opmode.ShootAutoCompleteState;
+import org.firstinspires.ftc.teamcode.biobuzz.subsystems.BeamBreakers;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Intake;
+import org.firstinspires.ftc.teamcode.biobuzz.subsystems.ShooterGroup;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.TriggerGroup;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.VelocityPIDFShooter;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.VelocityPIDFShooterGroup;
+import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Wedge;
 
 import java.util.List;
 
-@TeleOp(name = "Velocity PIDF Shooter Test", group = "BioBuzz Test")
+@TeleOp(name = "PIDF Shooter Test", group = "BioBuzz Test")
 public class VeclocityPIDFShooterTest extends LinearOpMode {
     private Intake intake;
     private VelocityPIDFShooterGroup shooters;
     private TriggerGroup triggers;
+    protected Wedge wedge;
+    BeamBreakers beamBreaker;
 
     private boolean isIntakeOn;
     private ShootAutoCompleteState shootAutoCompleteMode = ShootAutoCompleteState.COMPLETED;
@@ -26,28 +31,37 @@ public class VeclocityPIDFShooterTest extends LinearOpMode {
     public void runOpMode() throws InterruptedException {
 
         shooters = new VelocityPIDFShooterGroup(hardwareMap, this);
+        shooters.enableNectarShooter(false);
 
         telemetry.addLine("Initializing intake");
-        telemetry.update();
         intake = new Intake(hardwareMap, this);
 
+        telemetry.addLine("Initializing wedge");
+        wedge = new Wedge(hardwareMap);
+        wedge.up();
+
         telemetry.addLine("Initializing triggers");
-        telemetry.update();
         triggers = new TriggerGroup(hardwareMap);
+
+        beamBreaker = new BeamBreakers(hardwareMap, this);
+
+        telemetry.update();
 
         List<LynxModule> hubs = hardwareMap.getAll(LynxModule.class);
         for (LynxModule hub : hubs) {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
         }
 
-        PIDFCoefficients pidf = shooters.getPollenShooter().getPIDParameters();
-        telemetry.addData("Hub velocity PIDF", "P %.4f  I %.4f  D %.4f  F %.4f",
-                pidf.p, pidf.i, pidf.d, pidf.f);
+//        PIDFCoefficients pidf = shooters.getPollenShooter().getPIDParameters();
+//        telemetry.addData("Hub velocity PIDF", "P %.4f  I %.4f  D %.4f  F %.4f",
+//                pidf.p, pidf.i, pidf.d, pidf.f);
         telemetry.addLine("Right bumper: toggle intake");
         telemetry.addLine("Right trigger: reverse intake");
         telemetry.addLine("Left bumper: open triggers");
-        telemetry.addLine("x: toggle nectar shooter");
-        telemetry.addLine("y: toggle pollen shooter");
+        telemetry.addLine("a: near location");
+        telemetry.addLine("b: medium location");
+        telemetry.addLine("y: far location");
+        telemetry.addLine("x: far far location");
         telemetry.update();
 
         waitForStart();
@@ -65,11 +79,15 @@ public class VeclocityPIDFShooterTest extends LinearOpMode {
             shooters.doFlyWheelPID();
 
             if(gamepad1.xWasPressed())
-                shooters.toggleNectarShooter();
+                shooters.setShootingLocation(VelocityPIDFShooter.ShootingLocation.FAR_FAR);
+            else if(gamepad1.yWasPressed())
+                shooters.setShootingLocation(VelocityPIDFShooter.ShootingLocation.FAR);
+            else if(gamepad1.bWasPressed())
+                shooters.setShootingLocation(VelocityPIDFShooter.ShootingLocation.MEDIUM);
+            else if(gamepad1.aWasPressed())
+                shooters.setShootingLocation(VelocityPIDFShooter.ShootingLocation.NEAR);
 
-            if(gamepad1.yWasPressed())
-                shooters.togglePollenShooter();
-
+            telemetry.addData("Shooter location", shooters.getPollenShooter().getShooterPosition());
             telemetry.addData("Pollen flywheel current (A)", "%.2f", shooters.getPollenShooter().getCurrentAmps());
             telemetry.addData("Pollen flywheel reported power", "%.2f", shooters.getNectarShooter().getAppliedPower());
             telemetry.addData("Nectar flywheel current (A)", "%.2f", shooters.getNectarShooter().getCurrentAmps());
@@ -85,14 +103,34 @@ public class VeclocityPIDFShooterTest extends LinearOpMode {
             isIntakeOn = !isIntakeOn;
         }
 
+        int count = beamBreaker.detect();
+
         if (Math.abs(gamepad1.right_trigger) > 0.5) {
             intake.setIntakeMode(Intake.IntakeMode.OUT);
         } else if (!isIntakeOn) {
             intake.setIntakeMode(Intake.IntakeMode.IDLE);
-        } else if (shootAutoCompleteMode == ShootAutoCompleteState.COMPLETED) {
-            intake.setIntakeMode(Intake.IntakeMode.IN);
         } else {
-            intake.setIntakeMode(Intake.IntakeMode.FEED);
+            if (shootAutoCompleteMode == ShootAutoCompleteState.COMPLETED) {
+                //intake.setIntakeMode(Intake.IntakeMode.IN);
+                if (count > 4) {
+                    intake.setIntakeMode(Intake.IntakeMode.ALL_OUT);
+                }
+                else if (count == 4) {
+                    intake.outtake(0.2,0);
+                }
+                else if (count == 3) {
+                    intake.intake(0.9,0.7);
+                }
+                else if (count >= 1){
+                    intake.intake(0.9,0.8);
+                }
+                else
+                {
+                    intake.intake(0.9,0.9);
+                }
+            } else {
+                intake.setIntakeMode(Intake.IntakeMode.FEED);
+            }
         }
 
         if (gamepad1.leftBumperWasPressed()) {

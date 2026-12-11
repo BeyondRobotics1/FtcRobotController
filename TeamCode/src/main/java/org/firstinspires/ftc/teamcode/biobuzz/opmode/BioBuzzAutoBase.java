@@ -1,0 +1,173 @@
+package org.firstinspires.ftc.teamcode.biobuzz.opmode;
+
+import com.pedropathing.follower.Follower;
+import com.pedropathing.geometry.Pose;
+import com.pedropathing.util.Timer;
+import com.qualcomm.hardware.lynx.LynxModule;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Intake;
+import org.firstinspires.ftc.teamcode.biobuzz.subsystems.TriggerGroup;
+import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Turret;
+import org.firstinspires.ftc.teamcode.biobuzz.subsystems.VelocityPIDFShooterGroup;
+import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Wedge;
+import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
+
+import java.util.List;
+
+/** Shared autonomous lifecycle and hardware for the BioBuzz route OpModes. */
+public abstract class BioBuzzAutoBase extends LinearOpMode {
+    protected Follower follower;
+    protected Intake intake;
+    protected TriggerGroup triggers;
+    protected Wedge wedge;
+    protected VelocityPIDFShooterGroup shooters;
+    protected Turret turret;
+
+    protected final Timer pathTimer = new Timer();
+    protected int pathState;
+
+    private final String selectedModeLabel;
+    private final int alliance;
+    private final double turretServoPosition;
+
+    private boolean shooterRunning;
+
+    public static int AUTO_WARMUP_WAIT_TIME_MS = 3000;
+    public static int AUTO_SHOOT_WAIT_TIME_MS = 1000;
+    public static int AUTO_GARDEN_WAIT_TIME_MS = 1000;
+    public static int AUTO_FLOWER_WAIT_TIME_MS = 1500;
+
+    protected BioBuzzAutoBase(String modeName, int alliance, double turretServoPosition) {
+        this.selectedModeLabel = "Auto " + modeName + " selected";
+        this.alliance = alliance;
+        this.turretServoPosition = turretServoPosition;
+    }
+
+    protected abstract Pose getStartPose();
+
+    public abstract void buildPaths();
+
+    protected abstract void autonomousPathUpdate();
+
+    /** Optional setup after the match starts and before path timing begins. */
+    protected void onAutoStart() throws InterruptedException {
+    }
+
+    @Override
+    public final void runOpMode() throws InterruptedException {
+        Pose startPose = getStartPose();
+        initSubsystems(toPose2D(startPose));
+
+        follower = Constants.createFollower(hardwareMap);
+        buildPaths();
+        follower.setStartingPose(startPose);
+
+        List<LynxModule> hubs = initBulkCaching();
+
+        while (!isStarted() && !isStopRequested()) {
+            follower.update();
+            telemetry.addLine(selectedModeLabel);
+            saveAndDisplayPose();
+        }
+
+        if (isStopRequested()) {
+            return;
+        }
+
+        onAutoStart();
+
+        pathTimer.resetTimer();
+        setPathState(0);
+
+        while (!isStopRequested() && opModeIsActive()) {
+            hubs.forEach(LynxModule::clearBulkCache);
+            follower.update();
+            autonomousPathUpdate();
+
+            if (shooterRunning) {
+                shooters.doFlyWheelPID();
+            }
+
+            saveAndDisplayPose();
+        }
+    }
+
+    protected final void setPathState(int newPathState) {
+        pathState = newPathState;
+    }
+
+    protected final void startShooter(double power) {
+        shooters.setPower(power);
+        shooterRunning = true;
+    }
+
+    protected final void stopShooter() {
+        shooters.stop();
+        shooterRunning = false;
+    }
+
+    protected final void warmUpShooter() throws InterruptedException {
+        startShooter(0.9);
+        sleep(150);
+
+        for (int i = 0; i < 30 && !isStopRequested(); i++) {
+            shooters.doFlyWheelPID();
+            sleep(10);
+        }
+    }
+
+    private void initSubsystems(Pose2D startPose) {
+        telemetry.addLine("Initializing shooters");
+        shooters = new VelocityPIDFShooterGroup(hardwareMap, this);
+        //for auto we only pollen shooter only
+        //nectar shooter should be disabled to save battery
+        shooters.enableNectarShooter(false);
+
+        telemetry.addLine("Initializing intake");
+        intake = new Intake(hardwareMap, this);
+
+        telemetry.addLine("Initializing triggers");
+        triggers = new TriggerGroup(hardwareMap);
+        triggers.close();
+
+        telemetry.addLine("Initializing wedge");
+        wedge = new Wedge(hardwareMap);
+        wedge.up();
+
+        telemetry.addLine("Initializing turret");
+
+        turret = new Turret(hardwareMap, this, startPose, alliance, false, false);
+        turret.setServoPosition(turretServoPosition, turretServoPosition);
+
+        telemetry.update();
+    }
+
+    private List<LynxModule> initBulkCaching() {
+        telemetry.addLine("Initializing LynxModule");
+        List<LynxModule> hubs = hardwareMap.getAll(LynxModule.class);
+        for (LynxModule hub : hubs) {
+            hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
+        }
+        telemetry.addLine("LynxModule initialized");
+        telemetry.update();
+        return hubs;
+    }
+
+    private void saveAndDisplayPose() {
+        Pose pose = follower.getPose();
+        telemetry.addData("X", pose.getX());
+        telemetry.addData("Y", pose.getY());
+        telemetry.addData("Heading", Math.toDegrees(pose.getHeading()));
+        BioBuzzDashboard.saveAutoEndPose(blackboard, toPose2D(pose));
+        telemetry.update();
+    }
+
+    private static Pose2D toPose2D(Pose pose) {
+        return new Pose2D(DistanceUnit.INCH, pose.getX(), pose.getY(),
+                AngleUnit.DEGREES, Math.toDegrees(pose.getHeading()));
+    }
+}

@@ -17,7 +17,7 @@ public class BioBuzzDashboard {
 
 
     //auto start poses
-    public static final Pose2D RED_AUDIENCE_AUTO_START_POSE = new Pose2D(DistanceUnit.INCH, 40.25, 7, AngleUnit.DEGREES, 180); //54.25, 7.25, 90
+    public static final Pose2D RED_AUDIENCE_AUTO_START_POSE = new Pose2D(DistanceUnit.INCH, 63.875, 7.125, AngleUnit.DEGREES, 180); //54.25, 7.25, 90
     public static final Pose2D RED_GARDEN_POSE = new Pose2D(DistanceUnit.INCH, 11, 7.5, AngleUnit.DEGREES, 180);
     public static final Pose2D RED_SCORE_AUTO_START_POSE = new Pose2D(DistanceUnit.INCH, 57, FIELD_SIZE_INCHES - 7, AngleUnit.DEGREES, -90);
 
@@ -26,18 +26,18 @@ public class BioBuzzDashboard {
     public static final Pose2D BLUE_SCORE_AUTO_START_POSE = new Pose2D(DistanceUnit.INCH, 40.25, 7, AngleUnit.DEGREES, 180);
 
     //auto park poses
-    public static final Pose2D RED_AUDIENCE_AUTO_PARK_POSE = new Pose2D(DistanceUnit.INCH, 13, 90, AngleUnit.DEGREES, 90);
+    public static final Pose2D RED_AUDIENCE_AUTO_PARK_POSE = new Pose2D(DistanceUnit.INCH, 13, 94, AngleUnit.DEGREES, 0);
     public static final Pose2D RED_SCORE_AUTO_PARK_POSE = new Pose2D(DistanceUnit.INCH, 15, FIELD_SIZE_INCHES - 22, AngleUnit.DEGREES, 0);
 
     public static final Pose2D BLUE_AUDIENCE_AUTO_PARK_POSE = new Pose2D(DistanceUnit.INCH, 13, FIELD_SIZE_INCHES - 22, AngleUnit.DEGREES, 0);
     public static final Pose2D BLUE_SCORE_AUTO_PARK_POSE = new Pose2D(DistanceUnit.INCH, 15, 90, AngleUnit.DEGREES, 90);
 
     //shooting target poses
-    public static final Pose2D RED_AUDIENCE_TARGET_POSE = new Pose2D(DistanceUnit.INCH, 56, 54, AngleUnit.DEGREES, 0);
-    public static final Pose2D RED_SCORE_TARGET_POSE = new Pose2D(DistanceUnit.INCH, 56, FIELD_SIZE_INCHES - 54, AngleUnit.DEGREES, 0);
+    public static final Pose2D RED_AUDIENCE_TARGET_POSE = new Pose2D(DistanceUnit.INCH, 57.5, 55.5, AngleUnit.DEGREES, 0);
+    public static final Pose2D RED_SCORE_TARGET_POSE = new Pose2D(DistanceUnit.INCH, 57.5, FIELD_SIZE_INCHES - 55.5, AngleUnit.DEGREES, 0);
 
-    public static final Pose2D BLUE_AUDIENCE_TARGET_POSE = new Pose2D(DistanceUnit.INCH, 56, FIELD_SIZE_INCHES - 54, AngleUnit.DEGREES, 0);
-    public static final Pose2D BLUE_SCORE_TARGET_POSE = new Pose2D(DistanceUnit.INCH, 56, 54, AngleUnit.DEGREES, 0);//y:60
+    public static final Pose2D BLUE_AUDIENCE_TARGET_POSE = new Pose2D(DistanceUnit.INCH, 57.5, FIELD_SIZE_INCHES - 55.5, AngleUnit.DEGREES, 0);
+    public static final Pose2D BLUE_SCORE_TARGET_POSE = new Pose2D(DistanceUnit.INCH, 57.5, 55.5, AngleUnit.DEGREES, 0);//y:60
 
 
     //The IMU reset pose for TeleOp

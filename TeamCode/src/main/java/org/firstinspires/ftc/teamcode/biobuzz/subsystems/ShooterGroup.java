@@ -7,6 +7,9 @@ public class ShooterGroup {
     private Shooter pollenShooter;
     private Shooter nectarShooter;
 
+    private boolean nectarShooterEnabled;
+    private boolean pollenShooterEnabled;
+
     public ShooterGroup(HardwareMap hardwareMap, LinearOpMode linearOpMode){
         pollenShooter = new Shooter(hardwareMap,
                 linearOpMode,
@@ -31,37 +34,98 @@ public class ShooterGroup {
                 Shooter.kTargetSpeedFarNectar,
                 Shooter.kTargetSpeedMediumNectar,
                 Shooter.kTargetSpeedNearNectar);
+
+        //by default, shooters are enabled
+        pollenShooterEnabled = true;
+        nectarShooterEnabled = true;
     }
 
-    public void doFlyWheelPID(){
-        pollenShooter.doFlyWheelPID();
-        nectarShooter.doFlyWheelPID();
+    public void doFlyWheelPID() {
+
+        if(pollenShooterEnabled)
+            pollenShooter.doFlyWheelPID();
+
+        if (nectarShooterEnabled) {
+            nectarShooter.doFlyWheelPID();
+        }
     }
 
-    public void stop(){
+    public void stop() {
         pollenShooter.stop();
-        //nectarShooter.stop();
+        nectarShooter.stop();
     }
 
-    public void setPower(double power)
-    {
-        pollenShooter.setPower(power);
-        nectarShooter.setPower(power);
+    /** Sets a normalized velocity request for each installed flywheel. */
+    public void setPower(double normalizedSpeed) {
+
+        if(pollenShooterEnabled)
+            pollenShooter.setPower(normalizedSpeed);
+
+        if (nectarShooterEnabled) {
+            nectarShooter.setPower(normalizedSpeed);
+        }
     }
 
-    public void setShootingLocation(Shooter.ShootingLocation position)
+    //enable disable pollen shooter
+    public void enablePollenShooter(boolean tf)
     {
-        pollenShooter.setShootingLocation(position);
-        nectarShooter.setShootingLocation(position);
+        pollenShooterEnabled = tf;
+    }
+
+    public void togglePollenShooter()
+    {
+        pollenShooterEnabled = !pollenShooterEnabled;
+    }
+
+    //enable disable nectar shooter
+    public void enableNectarShooter(boolean tf)
+    {
+        nectarShooterEnabled = tf;
+    }
+
+    public void toggleNectarShooter()
+    {
+        nectarShooterEnabled = !nectarShooterEnabled;
+    }
+
+    public void setPollenShootingLocation(Shooter.ShootingLocation position)
+    {
+        if(pollenShooterEnabled)
+            pollenShooter.setShootingLocation(position);
+    }
+
+    public void setNectarShootingLocation(Shooter.ShootingLocation position)
+    {
+        if(nectarShooterEnabled)
+            nectarShooter.setShootingLocation(position);
+    }
+
+    public void setShootingLocation(Shooter.ShootingLocation position) {
+
+        setPollenShootingLocation(position);
+        setNectarShootingLocation(position);
+    }
+
+    public Shooter getPollenShooter()
+    {
+        return pollenShooter;
+    }
+
+    public Shooter getNectarShooter()
+    {
+        return nectarShooter;
     }
 
     public double getTotalCurrentAmps() {
         double totalCurrent = pollenShooter.getCurrentAmps();
-        if (nectarShooter != null) {
+
+        if (nectarShooterEnabled) {
             totalCurrent += nectarShooter.getCurrentAmps();
         }
+
         return totalCurrent;
     }
+
 
     public boolean isPollenFlyWheelReady(){
         return pollenShooter.getIsFlyWheelReady();

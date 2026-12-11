@@ -34,16 +34,16 @@ public class Shooter {
     public static double kFPollen = 0.9;
 
     //Parameters for Nectar PID
-    public static double kPNectar = 0.35;
+    public static double kPNectar = 3;
     public static double kINectar = 0.1;
     public static double kDNectar = 0;
     public static double kFNectar = 0.9;
 
     //shooting speed for Pollen
-    public static double kTargetSpeedFarFarPollen = 0.52;
-    public static double kTargetSpeedFarPollen = 0.52;
-    public static double kTargetSpeedMediumPollen = 0.52;
-    public static double kTargetSpeedNearPollen = 0.52;
+    public static double kTargetSpeedFarFarPollen = 0.55;
+    public static double kTargetSpeedFarPollen = 0.54;
+    public static double kTargetSpeedMediumPollen = 0.53;
+    public static double kTargetSpeedNearPollen = 0.50;
 
     //shooting speed for Nectar
     public static double kTargetSpeedFarFarNectar = 0.55;
@@ -175,7 +175,7 @@ public class Shooter {
     }
 
     public void setPower(double newPower){
-        double localPower = -Range.clip(newPower, 0.0, 1.0);
+        double localPower = Range.clip(newPower, 0.0, 1.0);
         flywheel.setPower(localPower);
     }
 

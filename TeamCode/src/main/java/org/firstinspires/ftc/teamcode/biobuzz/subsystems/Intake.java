@@ -13,6 +13,7 @@ public class Intake {
         TRANSFER_ONLY,
         INTAKE_ONLY,
         OUT,
+        ALL_OUT,
         SLOW_FEED,
         MEDIUM_FEED,
         FEED,
@@ -80,12 +81,16 @@ public class Intake {
         }
         else if (intakeMode == org.firstinspires.ftc.teamcode.biobuzz.subsystems.Intake.IntakeMode.OUT) {
 
-            //outtake(0.5);
             intakeMotor.setPower(0.5);
             transferMotor.setPower(0);//-0.4
         }
+        else if (intakeMode == org.firstinspires.ftc.teamcode.biobuzz.subsystems.Intake.IntakeMode.ALL_OUT) {
+
+            intakeMotor.setPower(0.5);
+            transferMotor.setPower(-0.5);//-0.4
+        }
         else if (intakeMode == org.firstinspires.ftc.teamcode.biobuzz.subsystems.Intake.IntakeMode.FEED) {
-            intake(0.8);//0.7
+            intake(0.9);//0.7
         }
         else if (intakeMode == org.firstinspires.ftc.teamcode.biobuzz.subsystems.Intake.IntakeMode.SLOW_FEED)
         {
@@ -118,11 +123,10 @@ public class Intake {
     }
 
     //Power should be positive
-    public void outtake(double power)
+    public void outtake(double intakePower, double transferPower)
     {
-        double localPower = Math.abs(power);
-        intakeMotor.setPower(localPower);
-        transferMotor.setPower(-localPower);
+        intakeMotor.setPower(Math.abs(intakePower));
+        transferMotor.setPower(-Math.abs(transferPower));
     }
 
     //TBD
