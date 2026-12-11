@@ -11,7 +11,7 @@ import org.firstinspires.ftc.teamcode.biobuzz.opmode.BioBuzzDashboard;
 
 public class IMULocalizer {
 
-    public enum RobotZone
+    public enum TurretZone
     {
         NOT_IN_SHOOTING_ZONE,
         NEAR_SHOOTING_ZONE,
@@ -20,35 +20,34 @@ public class IMULocalizer {
         FAR_FAR_SHOOTING_ZONE,
     }
 
-    public static final double RED_RIGHT_Y_LIMIT_INCHES = 32;//
-    public static final double RED_LEFT_Y_LIMIT_INCHES = BioBuzzDashboard.FIELD_SIZE_INCHES - RED_RIGHT_Y_LIMIT_INCHES;
-
-    public static final double BLUE_RIGHT_Y_LIMIT_INCHES = RED_LEFT_Y_LIMIT_INCHES;//
-    public static final double BLUE_LEFT_Y_LIMIT_INCHES = RED_RIGHT_Y_LIMIT_INCHES;//
+    //cann't shoot when robot is in the middle of the field
+    public static final double RIGHT_Y_SHOOTING_LIMIT_INCHES = 24;//
+    public static final double LEFT_Y_SHOOTING_LIMIT_INCHES = BioBuzzDashboard.FIELD_SIZE_INCHES - RIGHT_Y_SHOOTING_LIMIT_INCHES;
 
 
-    public static final double FAR_FAR_ZONE_DISTANCE_INCHES = 80;//80;
-    public static final double FAR_ZONE_DISTANCE_INCHES = 70;//80;
-    public static final double MEDIUM_ZONE_DISTANCE_INCHES = 60;//44;
+    public static final double FAR_FAR_ZONE_DISTANCE_INCHES = 60;//;
+    public static final double FAR_ZONE_DISTANCE_INCHES = 50;//;
+    public static final double MEDIUM_ZONE_DISTANCE_INCHES = 40;//;
 
+    private static final double FIELD_MIDPOINT_Y_INCHES = BioBuzzDashboard.FIELD_SIZE_INCHES / 2.0;
 
     LinearOpMode mode;
     GoBildaPinpointDriver pinpoint;
-
-    // target x, y coordinates in INCH
-    double x0, y0;
 
     Pose2D startPose;
     Pose2D targetPose;
 
     double robotDistanceToGoal = 0.;
+    private double pollenTurretDistanceToGoal;
+    private double nectarTurretDistanceToGoal;
     int alliance = BioBuzzDashboard.ALLIANCE_BLUE;
 
     double botHeadingDegrees;
     double x, y; //coordinates in INCH
     boolean isHeadingToGoal = true; //is robot heading to the hiv
     boolean isAudienceSide = true; //is robot is audience side
-    IMULocalizer.RobotZone robotZone = IMULocalizer.RobotZone.NOT_IN_SHOOTING_ZONE;
+    TurretZone pollenTurretZone = TurretZone.MEDIUM_SHOOTING_ZONE;
+    TurretZone nectarTurretZone = TurretZone.MEDIUM_SHOOTING_ZONE;
 
     public IMULocalizer(HardwareMap hardwareMap, LinearOpMode mode,
                         Pose2D robotPose,
@@ -71,7 +70,7 @@ public class IMULocalizer {
                 robotPose.getHeading(AngleUnit.DEGREES));
         pinpoint.setPosition(robotPose);
 
-        updateTargetPose(robotPose.getY(DistanceUnit.INCH));
+        updatePose(robotPose);
     }
 
     public double getHeading()
@@ -107,6 +106,16 @@ public class IMULocalizer {
         return  robotDistanceToGoal;
     }
 
+    /** Returns the horizontal distance in inches from the pollen turret pivot to the selected goal. */
+    public double getPollenTurretDistanceToGoal() {
+        return pollenTurretDistanceToGoal;
+    }
+
+    /** Returns the horizontal distance in inches from the nectar turret pivot to the selected goal. */
+    public double getNectarTurretDistanceToGoal() {
+        return nectarTurretDistanceToGoal;
+    }
+
     public boolean isHeadingToGoal() {
         return isHeadingToGoal;
     }
@@ -117,8 +126,12 @@ public class IMULocalizer {
         return isAudienceSide;
     }
 
-    public IMULocalizer.RobotZone getRobotZone() {
-        return robotZone;
+    public TurretZone getPollenTurretZone() {
+        return pollenTurretZone;
+    }
+
+    public TurretZone getNectarTurretZone() {
+        return nectarTurretZone;
     }
 
     public void setIMUPoseToRobotStartPose()
@@ -141,83 +154,88 @@ public class IMULocalizer {
         // read from odometry pinpoint
         pinpoint.update();
 
-        Pose2D pose2D = pinpoint.getPosition();
-
-        x = pose2D.getX(DistanceUnit.INCH);
-        y = pose2D.getY(DistanceUnit.INCH);
-        botHeadingDegrees = pose2D.getHeading(AngleUnit.DEGREES);
-
-        updateTargetPose(y);
-        x0 = targetPose.getX(DistanceUnit.INCH);
-        y0 = targetPose.getY(DistanceUnit.INCH);
-
-        //calculate distance for auto shooting speed adjustment
-        robotDistanceToGoal = Math.sqrt((x - x0) * (x - x0) + (y - y0) * (y - y0));
-
-        //find if bot is heading to the goal or not
-        if (alliance == BioBuzzDashboard.ALLIANCE_RED)
-        {
-            detectRobotZone(x, y, robotDistanceToGoal);
-
-            isHeadingToGoal = true;//!(botHeadingDegrees > 0) || !(botHeadingDegrees < 80);
-        }
-        else
-        {
-            detectRobotZone(x, y, robotDistanceToGoal);
-
-            isHeadingToGoal = true;//!(botHeadingDegrees > -80) || !(botHeadingDegrees < 0);
-        }
-
-        //
+        updatePose(pinpoint.getPosition());
         return true;
     }
 
-    private void updateTargetPose(double y)
-    {
-        if(alliance == BioBuzzDashboard.ALLIANCE_RED)
-        {
-            //audience side target
-            if(y <= 70.75)
-                targetPose = BioBuzzDashboard.RED_AUDIENCE_TARGET_POSE;
-            else //score side target
-                targetPose = BioBuzzDashboard.RED_SCORE_TARGET_POSE;
-        }
-        else {
-            if(y <= 70.5)
-                targetPose = BioBuzzDashboard.BLUE_SCORE_TARGET_POSE;
-            else
-                targetPose = BioBuzzDashboard.BLUE_AUDIENCE_TARGET_POSE;
+    private void updatePose(Pose2D pose) {
+        x = pose.getX(DistanceUnit.INCH);
+        y = pose.getY(DistanceUnit.INCH);
+        botHeadingDegrees = pose.getHeading(AngleUnit.DEGREES);
+
+        updateTargetPose();
+        updateGoalDistances();
+        detectTurretZone(y);
+    }
+
+    private void updateTargetPose() {
+        // The lower-Y half is Red Audience and Blue Score.
+        boolean lowerHalf = y <= FIELD_MIDPOINT_Y_INCHES;
+        if (alliance == BioBuzzDashboard.ALLIANCE_RED) {
+            isAudienceSide = lowerHalf;
+            targetPose = isAudienceSide ? BioBuzzDashboard.RED_AUDIENCE_TARGET_POSE
+                    : BioBuzzDashboard.RED_SCORE_TARGET_POSE;
+        } else {
+            isAudienceSide = !lowerHalf;
+            targetPose = isAudienceSide ? BioBuzzDashboard.BLUE_AUDIENCE_TARGET_POSE
+                    : BioBuzzDashboard.BLUE_SCORE_TARGET_POSE;
         }
     }
 
-    private void detectRobotZone(double x, double y, double distanceToHive)
-    {
-        //TBD
-        if(alliance == BioBuzzDashboard.ALLIANCE_RED)
+    private void updateGoalDistances() {
+        double goalDx = getX0() - x;
+        double goalDy = getY0() - y;
+        robotDistanceToGoal = Math.hypot(goalDx, goalDy);
+
+        // Rotate the field-space goal vector into the robot's forward/left axes.
+        double headingRadians = Math.toRadians(botHeadingDegrees);
+        double cosHeading = Math.cos(headingRadians);
+        double sinHeading = Math.sin(headingRadians);
+        double goalForward = goalDx * cosHeading + goalDy * sinHeading;
+        double goalLeft = -goalDx * sinHeading + goalDy * cosHeading;
+
+        pollenTurretDistanceToGoal = Math.hypot(
+                goalForward - Turret.POLLEN_TURRET_FORWARD_OFFSET_INCHES,
+                goalLeft - Turret.POLLEN_TURRET_LEFT_OFFSET_INCHES);
+        nectarTurretDistanceToGoal = Math.hypot(
+                goalForward - Turret.NECTAR_TURRET_FORWARD_OFFSET_INCHES,
+                goalLeft - Turret.NECTAR_TURRET_LEFT_OFFSET_INCHES);
+    }
+
+    private void detectTurretZone(double y) {
+//        // Existing zone classification. Goal selection uses the field midpoint.
+//        pollenTurretZone = y <= LEFT_Y_SHOOTING_LIMIT_INCHES || y >= RIGHT_Y_SHOOTING_LIMIT_INCHES
+//                ? TurretZone.MEDIUM_SHOOTING_ZONE : TurretZone.NOT_IN_SHOOTING_ZONE;
+
+        if(y >= LEFT_Y_SHOOTING_LIMIT_INCHES || y <= RIGHT_Y_SHOOTING_LIMIT_INCHES)
         {
-            if(y <= RED_LEFT_Y_LIMIT_INCHES) {
-                isAudienceSide = true;
-                robotZone = RobotZone.MEDIUM_SHOOTING_ZONE;
-            }
-            else if(y >= RED_RIGHT_Y_LIMIT_INCHES) {
-                isAudienceSide = false;
-                robotZone = RobotZone.MEDIUM_SHOOTING_ZONE;
-            }
+            if(pollenTurretDistanceToGoal < MEDIUM_ZONE_DISTANCE_INCHES)
+                pollenTurretZone = TurretZone.NEAR_SHOOTING_ZONE;
+            else if ( pollenTurretDistanceToGoal >= MEDIUM_ZONE_DISTANCE_INCHES &&
+                    pollenTurretDistanceToGoal < FAR_ZONE_DISTANCE_INCHES)
+                pollenTurretZone = TurretZone.MEDIUM_SHOOTING_ZONE;
+            else if ( pollenTurretDistanceToGoal >= FAR_ZONE_DISTANCE_INCHES &&
+                    pollenTurretDistanceToGoal < FAR_FAR_ZONE_DISTANCE_INCHES)
+                pollenTurretZone = TurretZone.FAR_SHOOTING_ZONE;
             else
-                robotZone = RobotZone.NOT_IN_SHOOTING_ZONE;
+                pollenTurretZone = TurretZone.FAR_FAR_SHOOTING_ZONE;
+
+            if(nectarTurretDistanceToGoal < MEDIUM_ZONE_DISTANCE_INCHES)
+                nectarTurretZone = TurretZone.NEAR_SHOOTING_ZONE;
+            else if ( nectarTurretDistanceToGoal >= MEDIUM_ZONE_DISTANCE_INCHES &&
+                    nectarTurretDistanceToGoal < FAR_ZONE_DISTANCE_INCHES)
+                nectarTurretZone = TurretZone.MEDIUM_SHOOTING_ZONE;
+            else if ( nectarTurretDistanceToGoal >= FAR_ZONE_DISTANCE_INCHES &&
+                    nectarTurretDistanceToGoal < FAR_FAR_ZONE_DISTANCE_INCHES)
+                nectarTurretZone = TurretZone.FAR_SHOOTING_ZONE;
+            else
+                nectarTurretZone = TurretZone.FAR_FAR_SHOOTING_ZONE;
+
         }
         else
         {
-            if(y <= RED_LEFT_Y_LIMIT_INCHES) {
-                isAudienceSide = false;
-                robotZone = RobotZone.MEDIUM_SHOOTING_ZONE;
-            }
-            else if(y >= RED_RIGHT_Y_LIMIT_INCHES) {
-                isAudienceSide = true;
-                robotZone = RobotZone.MEDIUM_SHOOTING_ZONE;
-            }
-            else
-                robotZone = RobotZone.NOT_IN_SHOOTING_ZONE;
+            pollenTurretZone = TurretZone.NOT_IN_SHOOTING_ZONE;
+            nectarTurretZone = TurretZone.NOT_IN_SHOOTING_ZONE;
         }
 
     }

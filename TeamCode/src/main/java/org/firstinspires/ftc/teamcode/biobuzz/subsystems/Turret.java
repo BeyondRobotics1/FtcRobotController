@@ -175,11 +175,18 @@ public class Turret {
         return isHeadingToGoal;
     }
 
-    public IMULocalizer.RobotZone getRobotZone() {
+    public IMULocalizer.TurretZone getPollenTurretZone() {
         if(localizer != null)
-            return localizer.getRobotZone();
+            return localizer.getPollenTurretZone();
         else
-            return IMULocalizer.RobotZone.MEDIUM_SHOOTING_ZONE;
+            return IMULocalizer.TurretZone.MEDIUM_SHOOTING_ZONE;
+    }
+
+    public IMULocalizer.TurretZone getNectarTurretZone() {
+        if(localizer != null)
+            return localizer.getNectarTurretZone();
+        else
+            return IMULocalizer.TurretZone.MEDIUM_SHOOTING_ZONE;
     }
 
     public void setIMUPoseToRobotStartPose()

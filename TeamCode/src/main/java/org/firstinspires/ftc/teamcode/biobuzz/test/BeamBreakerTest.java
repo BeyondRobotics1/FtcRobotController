@@ -11,7 +11,7 @@ import java.util.Set;
 public class BeamBreakerTest extends LinearOpMode {
 
     ArrayList<DigitalChannel> beamBreakers;
-
+    DigitalChannel nectarBeamBreaker;
 
     @Override
     public void runOpMode() {
@@ -22,7 +22,8 @@ public class BeamBreakerTest extends LinearOpMode {
         beamBreakers.add(hardwareMap.get(DigitalChannel.class, "laserPollen2"));
         beamBreakers.add(hardwareMap.get(DigitalChannel.class, "laserPollen3"));
         beamBreakers.add(hardwareMap.get(DigitalChannel.class, "laserPollen4"));
-        //beamBreakers.add(hardwareMap.get(DigitalChannel.class, "laserNectar"));
+
+        nectarBeamBreaker = hardwareMap.get(DigitalChannel.class, "laserNectar");
 
         for(DigitalChannel d : beamBreakers)
         {

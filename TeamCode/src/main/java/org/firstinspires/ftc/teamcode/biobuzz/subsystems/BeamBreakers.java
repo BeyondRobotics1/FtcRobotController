@@ -20,9 +20,12 @@ public class BeamBreakers {
     public static double LED_VIOLET = 0.722;
 
     ArrayList<DigitalChannel> beamBreakers;
+    DigitalChannel nectarBeamBreaker;
+
     Servo led;
     LinearOpMode mode;
 
+    boolean isNectarDetected;
 
     public BeamBreakers(HardwareMap hardwareMap, LinearOpMode mode)
     {
@@ -34,13 +37,18 @@ public class BeamBreakers {
         beamBreakers.add(hardwareMap.get(DigitalChannel.class, "laserPollen2"));
         beamBreakers.add(hardwareMap.get(DigitalChannel.class, "laserPollen3"));
         beamBreakers.add(hardwareMap.get(DigitalChannel.class, "laserPollen4"));
-        //beamBreakers.add(hardwareMap.get(DigitalChannel.class, "laserNectar"));
+        nectarBeamBreaker = hardwareMap.get(DigitalChannel.class, "laserNectar");
 
         for(DigitalChannel d : beamBreakers)
         {
             if(d != null)
                 d.setMode(DigitalChannel.Mode.INPUT);
         }
+
+        if(nectarBeamBreaker != null)
+            nectarBeamBreaker.setMode(DigitalChannel.Mode.INPUT);
+
+        isNectarDetected = false;
 
         led = hardwareMap.get(Servo.class, "led");
     }
@@ -55,6 +63,14 @@ public class BeamBreakers {
             if(d != null && d.getState())
                 count++;
         }
+
+        if(nectarBeamBreaker != null && nectarBeamBreaker.getState())
+        {
+            count++;
+            isNectarDetected = true;
+        }
+        else
+            isNectarDetected = false;
 
         if(count == 4)
         {
@@ -80,5 +96,10 @@ public class BeamBreakers {
             led.setPosition(LED_OFF);
 
         return count;
+    }
+
+    boolean isNectarDetected()
+    {
+        return isNectarDetected;
     }
 }

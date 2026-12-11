@@ -26,7 +26,7 @@ public class VelocityPIDFShooter {
     public static final double DEFAULT_READY_STABLE_TIME_SECONDS = 0.15;
 
     public enum ShootingLocation {
-        AUTO,
+        NOT_IN_SHOOTING_RANGE,
         FAR_FAR,
         FAR,
         MEDIUM,
@@ -41,6 +41,7 @@ public class VelocityPIDFShooter {
     private final double targetSpeedFar;
     private final double targetSpeedMedium;
     private final double targetSpeedNear;
+    private final double targetSpeedStandBy;
 
     private ShootingLocation shootingLocation = ShootingLocation.MEDIUM;
     private double targetSpeed;
@@ -59,7 +60,8 @@ public class VelocityPIDFShooter {
                                double initTargetSpeedFarFar,
                                double initTargetSpeedFar,
                                double initTargetSpeedMedium,
-                               double initTargetSpeedNear) {
+                               double initTargetSpeedNear,
+                               double initTargetSpeedStandBy) {
         this(hardwareMap,
                 mode,
                 motorName,
@@ -67,7 +69,8 @@ public class VelocityPIDFShooter {
                 initTargetSpeedFarFar,
                 initTargetSpeedFar,
                 initTargetSpeedMedium,
-                initTargetSpeedNear);
+                initTargetSpeedNear,
+                initTargetSpeedStandBy);
     }
 
     /**
@@ -80,7 +83,8 @@ public class VelocityPIDFShooter {
                                double initTargetSpeedFarFar,
                                double initTargetSpeedFar,
                                double initTargetSpeedMedium,
-                               double initTargetSpeedNear) {
+                               double initTargetSpeedNear,
+                               double initTargetSpeedStandBy) {
         if (maxTicksPerSecond <= 0) {
             throw new IllegalArgumentException("maxTicksPerSecond must be greater than zero");
         }
@@ -91,7 +95,8 @@ public class VelocityPIDFShooter {
         targetSpeedFar = clipTargetSpeed(initTargetSpeedFar);
         targetSpeedMedium = clipTargetSpeed(initTargetSpeedMedium);
         targetSpeedNear = clipTargetSpeed(initTargetSpeedNear);
-        targetSpeed = targetSpeedMedium;
+        targetSpeedStandBy = clipTargetSpeed(initTargetSpeedStandBy);
+        targetSpeed = targetSpeedStandBy;
 
         flywheel = hardwareMap.get(DcMotorEx.class, motorName);
         flywheel.setDirection(DcMotorSimple.Direction.REVERSE);
@@ -112,14 +117,16 @@ public class VelocityPIDFShooter {
                                double initTargetSpeedFarFar,
                                double initTargetSpeedFar,
                                double initTargetSpeedMedium,
-                               double initTargetSpeedNear) {
+                               double initTargetSpeedNear,
+                               double initTargetSpeedStandBy) {
         this(hardwareMap,
                 mode,
                 motorName,
                 initTargetSpeedFarFar,
                 initTargetSpeedFar,
                 initTargetSpeedMedium,
-                initTargetSpeedNear);
+                initTargetSpeedNear,
+                initTargetSpeedStandBy);
         setPIDParameters(initKP, initKI, initKD, initKF);
     }
 
@@ -243,7 +250,8 @@ public class VelocityPIDFShooter {
                 return targetSpeedFar;
             case FAR_FAR:
                 return targetSpeedFarFar;
-            case AUTO:
+            case NOT_IN_SHOOTING_RANGE:
+                return targetSpeedStandBy;
             case MEDIUM:
             default:
                 return targetSpeedMedium;

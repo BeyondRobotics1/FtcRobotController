@@ -101,9 +101,11 @@ public class IMULocalizerTest extends LinearOpMode {
             }
 
             hubs.forEach(LynxModule::clearBulkCache);
+            localizer.update();
 
             boolean isHeadingToGoal = localizer.isHeadingToGoal();
-            IMULocalizer.RobotZone robotZone = localizer.getRobotZone();
+            IMULocalizer.TurretZone pollenTurretZone = localizer.getPollenTurretZone();
+            IMULocalizer.TurretZone nectarTurretZone = localizer.getNectarTurretZone();
 
             double x = localizer.getX();
             double y = localizer.getY();
@@ -112,8 +114,6 @@ public class IMULocalizerTest extends LinearOpMode {
 
             double x0 = localizer.getX0();
             double y0 = localizer.getY0();
-
-            localizer.update();
 
             telemetry.addData("IMU Heading", "%.3f",  heading);
             telemetry.addData("IMU x", "%.3f", x);
@@ -131,8 +131,13 @@ public class IMULocalizerTest extends LinearOpMode {
             else
                 telemetry.addLine("Heading to goal: No");
 
-            telemetry.addData("Distance to goal", "%.3f", distanceToGoal);
-            telemetry.addData("Robot Zone", robotZone.ordinal());
+            telemetry.addData("Robot center to goal (in)", "%.3f", distanceToGoal);
+            telemetry.addData("Pollen turret to goal (in)", "%.3f",
+                    localizer.getPollenTurretDistanceToGoal());
+            telemetry.addData("Nectar turret to goal (in)", "%.3f",
+                    localizer.getNectarTurretDistanceToGoal());
+            telemetry.addData("Pollent Zone", pollenTurretZone);
+            telemetry.addData("nectarTurretZone Zone", pollenTurretZone);
 
             telemetry.update();
         }
