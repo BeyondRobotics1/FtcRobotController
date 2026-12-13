@@ -128,18 +128,4 @@ public class Intake {
         intakeMotor.setPower(Math.abs(intakePower));
         transferMotor.setPower(-Math.abs(transferPower));
     }
-
-    //TBD
-    public int detectedArtifacts()
-    {
-        return 1;
-    }
-
-
-    public void setLedColor(double colorPosition)
-    {
-        if(led != null) {
-            led.setPosition(colorPosition);
-        }
-    }
 }

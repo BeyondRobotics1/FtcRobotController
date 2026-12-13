@@ -10,6 +10,7 @@ public class WedgeServoTest extends LinearOpMode {
     Servo servo;
 
     final double upPosition = 0.41;
+    final double shufflePosition = 0.06;
     final double downPosition = 0.;
 
     @Override
@@ -20,6 +21,7 @@ public class WedgeServoTest extends LinearOpMode {
 
         telemetry.addData("gamepad1.a", "up." );
         telemetry.addData("gamepad1.b", "down" );
+        telemetry.addData("gamepad1.x", "shuffle" );
         telemetry.addData("gamepad1.left_trigger", "set position" );
         telemetry.update();
 
@@ -32,6 +34,8 @@ public class WedgeServoTest extends LinearOpMode {
                 servo.setPosition(upPosition);
             else if (gamepad1.b)
                 servo.setPosition(downPosition);
+            else if (gamepad1.x)
+                servo.setPosition(shufflePosition);
             else {
                 servo.setPosition(Math.abs(gamepad1.left_trigger));
             }

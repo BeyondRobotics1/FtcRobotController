@@ -9,8 +9,8 @@ import org.firstinspires.ftc.teamcode.biobuzz.opmode.ShootAutoCompleteState;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.BeamBreakers;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.ShooterGroup;
+import org.firstinspires.ftc.teamcode.biobuzz.subsystems.ShootingZone;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.TriggerGroup;
-import org.firstinspires.ftc.teamcode.biobuzz.subsystems.VelocityPIDFShooter;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.VelocityPIDFShooterGroup;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Wedge;
 
@@ -79,17 +79,17 @@ public class VeclocityPIDFShooterTest extends LinearOpMode {
             shooters.doFlyWheelPID();
 
             if(gamepad1.xWasPressed())
-                shooters.setShootingLocation(VelocityPIDFShooter.ShootingLocation.FAR_FAR);
+                shooters.setShootingLocation(ShootingZone.FAR_FAR);
             else if(gamepad1.yWasPressed())
-                shooters.setShootingLocation(VelocityPIDFShooter.ShootingLocation.FAR);
+                shooters.setShootingLocation(ShootingZone.FAR);
             else if(gamepad1.bWasPressed())
-                shooters.setShootingLocation(VelocityPIDFShooter.ShootingLocation.MEDIUM);
+                shooters.setShootingLocation(ShootingZone.MEDIUM);
             else if(gamepad1.aWasPressed())
-                shooters.setShootingLocation(VelocityPIDFShooter.ShootingLocation.NEAR);
+                shooters.setShootingLocation(ShootingZone.NEAR);
 
             telemetry.addData("Shooter location", shooters.getPollenShooter().getShooterPosition());
             telemetry.addData("Pollen flywheel current (A)", "%.2f", shooters.getPollenShooter().getCurrentAmps());
-            telemetry.addData("Pollen flywheel reported power", "%.2f", shooters.getNectarShooter().getAppliedPower());
+            telemetry.addData("Pollen flywheel reported power", "%.2f", shooters.getPollenShooter().getAppliedPower());
             telemetry.addData("Nectar flywheel current (A)", "%.2f", shooters.getNectarShooter().getCurrentAmps());
             telemetry.addData("Nectar flywheel reported power", "%.2f", shooters.getNectarShooter().getAppliedPower());
             telemetry.update();
@@ -126,7 +126,7 @@ public class VeclocityPIDFShooterTest extends LinearOpMode {
                 }
                 else
                 {
-                    intake.intake(0.9,0.9);
+                    intake.intake(0.9,0.85);
                 }
             } else {
                 intake.setIntakeMode(Intake.IntakeMode.FEED);

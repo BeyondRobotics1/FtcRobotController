@@ -9,7 +9,7 @@ import java.util.ArrayList;
 
 public class BeamBreakers {
     public static double LED_OFF = 0;
-    public static double LED_RED = 0.277;
+    public static double LED_RED = 0.282;
     public static double LED_ORANGE = 0.333;
     public static double LED_YELLOW = 0.388;
     public static double LED_SAGE = 0.444;
@@ -78,15 +78,15 @@ public class BeamBreakers {
         }
         else if (count == 3)
         {
-            led.setPosition(LED_YELLOW);
+            led.setPosition(LED_INDIGO);
         }
         else if (count == 2)
         {
-            led.setPosition(LED_INDIGO);
+            led.setPosition(LED_YELLOW);
         }
         else if (count == 1)
         {
-            led.setPosition(LED_VIOLET);
+            led.setPosition(LED_ORANGE);
         }
         else if (count > 4)
         {
@@ -98,7 +98,7 @@ public class BeamBreakers {
         return count;
     }
 
-    boolean isNectarDetected()
+    public boolean isNectarDetected()
     {
         return isNectarDetected;
     }

@@ -41,8 +41,8 @@ public class BioBuzzDashboard {
 
 
     //The IMU reset pose for TeleOp
-    public static final Pose2D RED_IMU_RESET_POSE = new Pose2D(DistanceUnit.INCH, 36, 63.67, AngleUnit.DEGREES, 0);
-    public static final Pose2D BLUE_IMU_RESET_POSE = new Pose2D(DistanceUnit.INCH, 36, 63.67, AngleUnit.DEGREES, 0);
+    public static final Pose2D RED_IMU_RESET_POSE = new Pose2D(DistanceUnit.INCH, 35.75, 63.75, AngleUnit.DEGREES, 0);
+    public static final Pose2D BLUE_IMU_RESET_POSE = new Pose2D(DistanceUnit.INCH, 35.75, 63.75, AngleUnit.DEGREES, 0);
 
 
     //use the dashboard to save and read auto end

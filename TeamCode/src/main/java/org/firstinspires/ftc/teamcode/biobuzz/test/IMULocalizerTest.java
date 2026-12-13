@@ -9,6 +9,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.teamcode.biobuzz.opmode.BioBuzzDashboard;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.IMULocalizer;
+import org.firstinspires.ftc.teamcode.biobuzz.subsystems.ShootingZone;
 
 import java.util.List;
 
@@ -104,8 +105,8 @@ public class IMULocalizerTest extends LinearOpMode {
             localizer.update();
 
             boolean isHeadingToGoal = localizer.isHeadingToGoal();
-            IMULocalizer.TurretZone pollenTurretZone = localizer.getPollenTurretZone();
-            IMULocalizer.TurretZone nectarTurretZone = localizer.getNectarTurretZone();
+            ShootingZone pollenTurretZone = localizer.getPollenTurretZone();
+            ShootingZone nectarTurretZone = localizer.getNectarTurretZone();
 
             double x = localizer.getX();
             double y = localizer.getY();
@@ -136,8 +137,8 @@ public class IMULocalizerTest extends LinearOpMode {
                     localizer.getPollenTurretDistanceToGoal());
             telemetry.addData("Nectar turret to goal (in)", "%.3f",
                     localizer.getNectarTurretDistanceToGoal());
-            telemetry.addData("Pollent Zone", pollenTurretZone);
-            telemetry.addData("nectarTurretZone Zone", pollenTurretZone);
+            telemetry.addData("Pollen Zone", pollenTurretZone);
+            telemetry.addData("Nectar Zone", nectarTurretZone);
 
             telemetry.update();
         }

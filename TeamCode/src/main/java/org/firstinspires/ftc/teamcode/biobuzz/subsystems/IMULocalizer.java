@@ -11,16 +11,7 @@ import org.firstinspires.ftc.teamcode.biobuzz.opmode.BioBuzzDashboard;
 
 public class IMULocalizer {
 
-    public enum TurretZone
-    {
-        NOT_IN_SHOOTING_ZONE,
-        NEAR_SHOOTING_ZONE,
-        MEDIUM_SHOOTING_ZONE,
-        FAR_SHOOTING_ZONE,
-        FAR_FAR_SHOOTING_ZONE,
-    }
-
-    //cann't shoot when robot is in the middle of the field
+    //can't shoot when robot is in the middle of the field
     public static final double RIGHT_Y_SHOOTING_LIMIT_INCHES = 24;//
     public static final double LEFT_Y_SHOOTING_LIMIT_INCHES = BioBuzzDashboard.FIELD_SIZE_INCHES - RIGHT_Y_SHOOTING_LIMIT_INCHES;
 
@@ -46,8 +37,8 @@ public class IMULocalizer {
     double x, y; //coordinates in INCH
     boolean isHeadingToGoal = true; //is robot heading to the hiv
     boolean isAudienceSide = true; //is robot is audience side
-    TurretZone pollenTurretZone = TurretZone.MEDIUM_SHOOTING_ZONE;
-    TurretZone nectarTurretZone = TurretZone.MEDIUM_SHOOTING_ZONE;
+    ShootingZone pollenTurretZone = ShootingZone.MEDIUM;
+    ShootingZone nectarTurretZone = ShootingZone.MEDIUM;
 
     public IMULocalizer(HardwareMap hardwareMap, LinearOpMode mode,
                         Pose2D robotPose,
@@ -126,11 +117,11 @@ public class IMULocalizer {
         return isAudienceSide;
     }
 
-    public TurretZone getPollenTurretZone() {
+    public ShootingZone getPollenTurretZone() {
         return pollenTurretZone;
     }
 
-    public TurretZone getNectarTurretZone() {
+    public ShootingZone getNectarTurretZone() {
         return nectarTurretZone;
     }
 
@@ -203,39 +194,35 @@ public class IMULocalizer {
     }
 
     private void detectTurretZone(double y) {
-//        // Existing zone classification. Goal selection uses the field midpoint.
-//        pollenTurretZone = y <= LEFT_Y_SHOOTING_LIMIT_INCHES || y >= RIGHT_Y_SHOOTING_LIMIT_INCHES
-//                ? TurretZone.MEDIUM_SHOOTING_ZONE : TurretZone.NOT_IN_SHOOTING_ZONE;
-
         if(y >= LEFT_Y_SHOOTING_LIMIT_INCHES || y <= RIGHT_Y_SHOOTING_LIMIT_INCHES)
         {
             if(pollenTurretDistanceToGoal < MEDIUM_ZONE_DISTANCE_INCHES)
-                pollenTurretZone = TurretZone.NEAR_SHOOTING_ZONE;
+                pollenTurretZone = ShootingZone.NEAR;
             else if ( pollenTurretDistanceToGoal >= MEDIUM_ZONE_DISTANCE_INCHES &&
                     pollenTurretDistanceToGoal < FAR_ZONE_DISTANCE_INCHES)
-                pollenTurretZone = TurretZone.MEDIUM_SHOOTING_ZONE;
+                pollenTurretZone = ShootingZone.MEDIUM;
             else if ( pollenTurretDistanceToGoal >= FAR_ZONE_DISTANCE_INCHES &&
                     pollenTurretDistanceToGoal < FAR_FAR_ZONE_DISTANCE_INCHES)
-                pollenTurretZone = TurretZone.FAR_SHOOTING_ZONE;
+                pollenTurretZone = ShootingZone.FAR;
             else
-                pollenTurretZone = TurretZone.FAR_FAR_SHOOTING_ZONE;
+                pollenTurretZone = ShootingZone.FAR_FAR;
 
             if(nectarTurretDistanceToGoal < MEDIUM_ZONE_DISTANCE_INCHES)
-                nectarTurretZone = TurretZone.NEAR_SHOOTING_ZONE;
+                nectarTurretZone = ShootingZone.NEAR;
             else if ( nectarTurretDistanceToGoal >= MEDIUM_ZONE_DISTANCE_INCHES &&
                     nectarTurretDistanceToGoal < FAR_ZONE_DISTANCE_INCHES)
-                nectarTurretZone = TurretZone.MEDIUM_SHOOTING_ZONE;
+                nectarTurretZone = ShootingZone.MEDIUM;
             else if ( nectarTurretDistanceToGoal >= FAR_ZONE_DISTANCE_INCHES &&
                     nectarTurretDistanceToGoal < FAR_FAR_ZONE_DISTANCE_INCHES)
-                nectarTurretZone = TurretZone.FAR_SHOOTING_ZONE;
+                nectarTurretZone = ShootingZone.FAR;
             else
-                nectarTurretZone = TurretZone.FAR_FAR_SHOOTING_ZONE;
+                nectarTurretZone = ShootingZone.FAR_FAR;
 
         }
         else
         {
-            pollenTurretZone = TurretZone.NOT_IN_SHOOTING_ZONE;
-            nectarTurretZone = TurretZone.NOT_IN_SHOOTING_ZONE;
+            pollenTurretZone = ShootingZone.NOT_IN_SHOOTING_RANGE;
+            nectarTurretZone = ShootingZone.NOT_IN_SHOOTING_RANGE;
         }
 
     }

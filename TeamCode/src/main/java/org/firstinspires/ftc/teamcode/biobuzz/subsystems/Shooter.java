@@ -43,8 +43,8 @@ public class Shooter {
     public static double kTargetSpeedFarFarPollen = 0.57;
     public static double kTargetSpeedFarPollen = 0.55;
     public static double kTargetSpeedMediumPollen = 0.53;
-    public static double kTargetSpeedNearPollen = 0.50;
-    public static double kTargetSpeedStandByPollen = kTargetSpeedMediumPollen;
+    public static double kTargetSpeedNearPollen = 0.49;
+    public static double kTargetSpeedStandByPollen = kTargetSpeedNearPollen;
 
     //shooting speed for Nectar
     public static double kTargetSpeedFarFarNectar = 0.55;

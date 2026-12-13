@@ -8,12 +8,13 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+import org.firstinspires.ftc.teamcode.biobuzz.subsystems.BeamBreakers;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.DriveTrain;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.PowerManager;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.TriggerGroup;
+import org.firstinspires.ftc.teamcode.biobuzz.subsystems.ShootingZone;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Turret;
-import org.firstinspires.ftc.teamcode.biobuzz.subsystems.VelocityPIDFShooter;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.VelocityPIDFShooterGroup;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Wedge;
 
@@ -38,6 +39,7 @@ public abstract class BioBuzzTeleOpBase extends LinearOpMode {
     private Turret turret;
     private PowerManager powerManager;
     private Wedge wedge;
+    BeamBreakers beamBreaker;
 
     private Timer gameTimer;
     private Gamepad.RumbleEffect strongRumbleEffect;
@@ -50,6 +52,8 @@ public abstract class BioBuzzTeleOpBase extends LinearOpMode {
     private boolean isHeadingToGoal;
     private int rumbleEndgame;
 
+    int gamePieceCount = 0 ;
+    boolean isNectarDetected = false;
     private Pose2D robotPose;
     private ShootAutoCompleteState shootAutoCompleteMode = ShootAutoCompleteState.COMPLETED;
 
@@ -212,12 +216,31 @@ public abstract class BioBuzzTeleOpBase extends LinearOpMode {
             isIntakeOn = !isIntakeOn;
         }
 
+        gamePieceCount = beamBreaker.detect();
+        isNectarDetected = beamBreaker.isNectarDetected();
+
         if (Math.abs(gamepad1.right_trigger) > 0.5) {
             intake.setIntakeMode(Intake.IntakeMode.OUT);
         } else if (!isIntakeOn) {
             intake.setIntakeMode(Intake.IntakeMode.IDLE);
         } else if (shootAutoCompleteMode == ShootAutoCompleteState.COMPLETED) {
-            intake.setIntakeMode(Intake.IntakeMode.IN);
+            //intake.setIntakeMode(Intake.IntakeMode.IN);
+            if (gamePieceCount > 4) {
+                intake.setIntakeMode(Intake.IntakeMode.ALL_OUT);
+            }
+            else if (gamePieceCount == 4) {
+                intake.outtake(0.2,0);
+            }
+            else if (gamePieceCount == 3) {
+                intake.intake(0.9,0.7);
+            }
+            else if (gamePieceCount >= 1){
+                intake.intake(0.9,0.8);
+            }
+            else
+            {
+                intake.intake(0.9,0.85);
+            }
         } else {
             intake.setIntakeMode(Intake.IntakeMode.FEED);
         }
@@ -261,9 +284,14 @@ public abstract class BioBuzzTeleOpBase extends LinearOpMode {
 
         // MEDIUM is currently the only enabled driver-controlled speed. Keeping
         // this decision here gives both alliances identical shooter behavior.
-        if (!enableAutoShootingSpeed
-                || (intake.detectedArtifacts() > 0 && isHeadingToGoal)) {
-            shooters.setShootingLocation(VelocityPIDFShooter.ShootingLocation.MEDIUM);
+        if (!enableAutoShootingSpeed || gamePieceCount > 0) {
+
+            if(!isNectarDetected)
+                shooters.setNectarShootingLocation(ShootingZone.NOT_IN_SHOOTING_RANGE);
+            else
+                shooters.setNectarShootingLocation(turret.getNectarTurretZone());
+
+            shooters.setPollenShootingLocation(turret.getPollenTurretZone());
         }
 
         if (isShooterOn) {
@@ -309,7 +337,8 @@ public abstract class BioBuzzTeleOpBase extends LinearOpMode {
         telemetry.addLine("Initializing shooters");
         telemetry.update();
         shooters = new VelocityPIDFShooterGroup(hardwareMap, this);
-        shooters.enablePollenShooter(false);
+        shooters.setShootingLocation(ShootingZone.NOT_IN_SHOOTING_RANGE);
+        //shooters.enablePollenShooter(false);
 
         telemetry.addLine("Initializing intake");
         telemetry.update();
@@ -322,6 +351,9 @@ public abstract class BioBuzzTeleOpBase extends LinearOpMode {
         telemetry.addLine("Initializing wedge");
         wedge = new Wedge(hardwareMap);
         wedge.up();
+
+        telemetry.addLine("Initializing beam breaker");
+        beamBreaker = new BeamBreakers(hardwareMap, this);
 
 
         powerManager = new PowerManager(hardwareMap);

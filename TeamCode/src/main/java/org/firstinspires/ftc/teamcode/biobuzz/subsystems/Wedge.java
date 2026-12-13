@@ -7,6 +7,7 @@ public class Wedge {
     Servo wedge;
 
     public static final double upPosition = 0.41;
+    public static final double shufflePosition = 0.06;
     public  static final double downPosition = 0;
 
     public Wedge(HardwareMap hardwareMap){
@@ -20,4 +21,5 @@ public class Wedge {
     public void up(){
         wedge.setPosition(upPosition);
     }
+    public void shuffle() {wedge.setPosition(shufflePosition);}
 }

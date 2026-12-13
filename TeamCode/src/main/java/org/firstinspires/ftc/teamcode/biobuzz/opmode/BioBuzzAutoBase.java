@@ -36,7 +36,7 @@ public abstract class BioBuzzAutoBase extends LinearOpMode {
 
     private boolean shooterRunning;
 
-    public static int AUTO_WARMUP_WAIT_TIME_MS = 3000;
+    public static int AUTO_WARMUP_WAIT_TIME_MS = 4000;
     public static int AUTO_SHOOT_WAIT_TIME_MS = 1000;
     public static int AUTO_GARDEN_WAIT_TIME_MS = 1000;
     public static int AUTO_FLOWER_WAIT_TIME_MS = 1500;
@@ -111,8 +111,14 @@ public abstract class BioBuzzAutoBase extends LinearOpMode {
     }
 
     protected final void warmUpShooter() throws InterruptedException {
-        startShooter(0.9);
-        sleep(150);
+        //startShooter(0.9);
+        //sleep(150);
+        final int warmupSteps = 8;
+        final double warmupPower = 0.6;
+        for (int step = 1; step <= warmupSteps && !isStopRequested(); step++) {
+            shooters.setPower(warmupPower * step / warmupSteps);
+            sleep(25);
+        }
 
         for (int i = 0; i < 30 && !isStopRequested(); i++) {
             shooters.doFlyWheelPID();

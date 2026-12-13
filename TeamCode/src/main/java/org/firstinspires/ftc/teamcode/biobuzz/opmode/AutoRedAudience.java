@@ -8,6 +8,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Intake;
+import org.firstinspires.ftc.teamcode.biobuzz.subsystems.ShootingZone;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Turret;
 
 @Autonomous(name = "BioBuzz Auto RED AUDIENCE", group = "BioBuzz")
@@ -19,37 +20,36 @@ public class AutoRedAudience extends BioBuzzAutoBase {
             BioBuzzDashboard.RED_GARDEN_POSE.getY(DistanceUnit.INCH),
             BioBuzzDashboard.RED_GARDEN_POSE.getHeading(AngleUnit.RADIANS));
 
-    private final Pose scorePose = new Pose(54, 7.125, Math.toRadians(180));
+    private final Pose shootingPoseAudience = new Pose(54, 7.125, Math.toRadians(180));
+    private final Pose shootingPoseScore = new Pose(36, 129.5, Math.toRadians(90));
 
     private final Pose fieldCrossingPoseAudience = new Pose(24, 25, Math.toRadians(90));
     private final Pose fieldCrossingPoseScore = new Pose(24, 94, Math.toRadians(90));
 
     private final Pose flowerPreparePoseScore = new Pose(49, 118, Math.toRadians(90));
-    private final Pose flowerPoseScore = new Pose(49, 127, Math.toRadians(90));
+    private final Pose flowerPoseScore = new Pose(49, 127.5, Math.toRadians(90));
 
-    private final Pose flowerPreparePoseAudience = new Pose(22, 50, Math.toRadians(180));
+    private final Pose flowerPreparePoseAudience = new Pose(22, 49, Math.toRadians(180));
     private final Pose flowerPoseAudience = new Pose(15, 49, Math.toRadians(180));
-
-    private final Pose controlScoreToParkPose = new Pose(36, 30, Math.toRadians(90));
 
     private final Pose parkPose = new Pose(BioBuzzDashboard.RED_AUDIENCE_AUTO_PARK_POSE.getX(DistanceUnit.INCH),
             BioBuzzDashboard.RED_AUDIENCE_AUTO_PARK_POSE.getY(DistanceUnit.INCH),
             BioBuzzDashboard.RED_AUDIENCE_AUTO_PARK_POSE.getHeading(AngleUnit.RADIANS));
 
-    private PathChain startScore, scoreGarden, gardenScore;
+    private PathChain startToShootingAudience, shootingAudienceToGarden, gardenToShootingAudience;
 
     //first tip successful path
-    private PathChain gardenFlowerPrepareScore, flowerPrepareScoreFlowerPrepareAudience;
+    private PathChain gardenToShootingScore, flowerPrepareScoreToFlowerPrepareAudience;
 
     //first tip failed path
-    private PathChain scoreFlowerPrepareAudience;
+    private PathChain shootingAudienceToFlowerPrepareAudience;
 
     //common to both scenarios
-    private PathChain flowerPrepareAudienceFlowerPrepareScore;
-    private PathChain flowerPrepareFlowerScore, flowerFlowerPrepareScore;
-    private PathChain flowerPrepareFlowerAudience, flowerFlowerPrepareAudience;
+    private PathChain flowerPrepareAudienceToShootingScore, shootingScoreToFlowerPrepareScore;
+    private PathChain flowerPrepareScoreToFlowerScore, flowerScoreToFlowerPrepareScore;
+    private PathChain flowerPrepareAudienceToFlowerAudience, flowerAudienceToFlowerPrepareAudience;
 
-    private PathChain flowerPrepareScorePark;
+    private PathChain flowerPrepareScoreToPark;
 
     private boolean firstShootSuccessful = false;
 
@@ -82,7 +82,7 @@ public class AutoRedAudience extends BioBuzzAutoBase {
     {
         switch (pathState) {
             case 0:
-                follower.followPath(startScore, true); //grab garden
+                follower.followPath(startToShootingAudience, true); //grab garden
                 setPathState(1);
                 break;
             case 1:
@@ -93,7 +93,7 @@ public class AutoRedAudience extends BioBuzzAutoBase {
                 break;
             case 2:
                 if (shooters.isPollenFlyWheelReady() ||
-                        pathTimer.getElapsedTime() > AUTO_WARMUP_WAIT_TIME_MS) { //wait to have consistent speed
+                        pathTimer.getElapsedTime() >= AUTO_WARMUP_WAIT_TIME_MS) { //wait to have consistent speed
 
                     intake.setIntakeMode(Intake.IntakeMode.FEED);
                     triggers.open();
@@ -109,7 +109,7 @@ public class AutoRedAudience extends BioBuzzAutoBase {
                     intake.setIntakeMode(Intake.IntakeMode.IN);
                     triggers.close();
 
-                    follower.followPath(scoreGarden, true); //grab garden
+                    follower.followPath(shootingAudienceToGarden, true); //grab garden
 
                     setPathState(4);
                 }
@@ -123,7 +123,7 @@ public class AutoRedAudience extends BioBuzzAutoBase {
             case 5: //pickup pollens at garden
                 if (pathTimer.getElapsedTime() > AUTO_GARDEN_WAIT_TIME_MS) {
 
-                    follower.followPath(gardenScore, true);
+                    follower.followPath(gardenToShootingAudience, true);
 
                     setPathState(6);
                 }
@@ -136,10 +136,7 @@ public class AutoRedAudience extends BioBuzzAutoBase {
                 }
                 break;
             case 7: //pickup pollens at garden
-                //if (!follower.isBusy()) {
-                //    pathTimer.resetTimer();
-                //   setPathState(7);
-               // }
+                //Use camera and check if hive tipped or not
                 if(firstShootSuccessful)
                     pathState = 200;
                 else
@@ -163,7 +160,7 @@ public class AutoRedAudience extends BioBuzzAutoBase {
 
                     intake.setIntakeMode(Intake.IntakeMode.OUT);
                     triggers.close();
-                    follower.followPath(scoreFlowerPrepareAudience, true);
+                    follower.followPath(shootingAudienceToFlowerPrepareAudience, true);
 
                     setPathState(102);
                 }
@@ -176,21 +173,36 @@ public class AutoRedAudience extends BioBuzzAutoBase {
                 }
                 break;
             case 103:
-                if (pathTimer.getElapsedTime() > 50) {
+                if (pathTimer.getElapsedTime() > 150) {
+                    shooters.setShootingLocation(ShootingZone.NEAR);
+
                     intake.setIntakeMode(Intake.IntakeMode.IN);
-                    follower.followPath(flowerPrepareFlowerAudience, true);
+                    follower.followPath(flowerPrepareAudienceToFlowerAudience, true);
                     setPathState(104);
                 }
                 break;
             case 104:
                 if (!follower.isBusy()) {
                     pathTimer.resetTimer();
-                    setPathState(105);
+                    setPathState(107);
                 }
-            case 105:
+//            case 105: //shuffle
+//                wedge.shuffle();
+//                pathTimer.resetTimer();
+//                setPathState(106);
+//
+//                break;
+//            case 106:
+//                if (pathTimer.getElapsedTime() > 100) {
+//                    wedge.down();
+//                    pathTimer.resetTimer();
+//                    setPathState(107);
+//                }
+//                break;
+            case 107: //pickup at flower
                 if (pathTimer.getElapsedTime() > AUTO_FLOWER_WAIT_TIME_MS) {
 
-                    follower.followPath(flowerFlowerPrepareAudience, true);
+                    follower.followPath(flowerAudienceToFlowerPrepareAudience, true);
                     setPathState(110);
                 }
                 break;
@@ -199,9 +211,9 @@ public class AutoRedAudience extends BioBuzzAutoBase {
                     wedge.up();
                     intake.setIntakeMode(Intake.IntakeMode.OUT);
 
-                    turret.setServoPosition(0.05,0.05);
+                    turret.setServoPosition(0.09,0.09);
 
-                    follower.followPath(flowerPrepareAudienceFlowerPrepareScore, true);
+                    follower.followPath(flowerPrepareAudienceToShootingScore, true);
                     setPathState(111);
                 }
                 break;
@@ -220,20 +232,48 @@ public class AutoRedAudience extends BioBuzzAutoBase {
                     intake.setIntakeMode(Intake.IntakeMode.IDLE);
                     triggers.close();
 
-                    wedge.down();
-                    pathTimer.resetTimer();
+                    turret.setServoPosition(0.05,0.05);
+
+                    //setPathState(-1);
+
+                    follower.followPath(shootingScoreToFlowerPrepareScore, true);
+
                     setPathState(113);
                 }
                 break;
             case 113:
-                if(pathTimer.getElapsedTime() > 50)
+                if(!follower.isBusy())
+                {
+                    wedge.down();
+                    pathTimer.resetTimer();
+                    setPathState(114);
+                }
+                break;
+            case 114:
+                if(pathTimer.getElapsedTime() > 150)
                 {
                     intake.setIntakeMode(Intake.IntakeMode.IN);
-                    follower.followPath(flowerPrepareFlowerScore, true);
+                    follower.followPath(flowerPrepareScoreToFlowerScore, true);
 
                     setPathState(120);
                 }
-                break;
+            break;
+//            case 115:
+//                if(!follower.isBusy())
+//                {
+//                    wedge.shuffle();
+//                    pathTimer.resetTimer();
+//
+//                    setPathState(116);
+//                }
+//                break;
+//            case 116:
+//                if(pathTimer.getElapsedTime() > 100)
+//                {
+//                    wedge.down();
+//                    setPathState(120);
+//                }
+//                break;
 
             case 120:
                 if (!follower.isBusy()) {
@@ -247,9 +287,9 @@ public class AutoRedAudience extends BioBuzzAutoBase {
                 }
                 break;
             case 121:
-                if(pathTimer.getElapsedTime() > AUTO_FLOWER_WAIT_TIME_MS + 1000) {
+                if(pathTimer.getElapsedTime() > AUTO_FLOWER_WAIT_TIME_MS + AUTO_SHOOT_WAIT_TIME_MS) {
 
-                    follower.followPath(flowerFlowerPrepareScore, true);
+                    follower.followPath(flowerScoreToFlowerPrepareScore, true);
                     setPathState(122);
                 }
                 break;
@@ -268,7 +308,7 @@ public class AutoRedAudience extends BioBuzzAutoBase {
                     stopShooter();
                     turret.resetTurretHeading();
 
-                    follower.followPath(flowerPrepareScorePark, true);
+                    follower.followPath(flowerPrepareScoreToPark, true);
 
                     setPathState(199);
                 //}
@@ -294,33 +334,33 @@ public class AutoRedAudience extends BioBuzzAutoBase {
 
     @Override
     public void buildPaths() {
-        startScore = follower.pathBuilder()
-                .addPath(new BezierLine(startPose, scorePose))
-                .setLinearHeadingInterpolation(startPose.getHeading(), scorePose.getHeading())
+        startToShootingAudience = follower.pathBuilder()
+                .addPath(new BezierLine(startPose, shootingPoseAudience))
+                .setLinearHeadingInterpolation(startPose.getHeading(), shootingPoseAudience.getHeading())
                 .build();
 
-        scoreGarden = follower.pathBuilder()
-                .addPath(new BezierLine(scorePose, gardenPose))
-                .setLinearHeadingInterpolation(scorePose.getHeading(), gardenPose.getHeading())
+        shootingAudienceToGarden = follower.pathBuilder()
+                .addPath(new BezierLine(shootingPoseAudience, gardenPose))
+                .setLinearHeadingInterpolation(shootingPoseAudience.getHeading(), gardenPose.getHeading())
                 .build();
 
-        gardenScore = follower.pathBuilder()
-                .addPath(new BezierLine(gardenPose, scorePose))
-                .setLinearHeadingInterpolation(gardenPose.getHeading(), scorePose.getHeading())
+        gardenToShootingAudience = follower.pathBuilder()
+                .addPath(new BezierLine(gardenPose, shootingPoseAudience))
+                .setLinearHeadingInterpolation(gardenPose.getHeading(), shootingPoseAudience.getHeading())
                 .build();
 
         //first tip successful
-        gardenFlowerPrepareScore = follower.pathBuilder()
+        gardenToShootingScore = follower.pathBuilder()
                 .addPath(new BezierLine(gardenPose, fieldCrossingPoseAudience))
                 .setLinearHeadingInterpolation(gardenPose.getHeading(), fieldCrossingPoseAudience.getHeading())
                 .addPath(new BezierLine(fieldCrossingPoseAudience, fieldCrossingPoseScore))
                 .setLinearHeadingInterpolation(fieldCrossingPoseAudience.getHeading(), fieldCrossingPoseScore.getHeading())
-                .addPath(new BezierLine(fieldCrossingPoseScore, flowerPreparePoseScore))
-                .setLinearHeadingInterpolation(fieldCrossingPoseScore.getHeading(), flowerPreparePoseScore.getHeading())
+                .addPath(new BezierLine(fieldCrossingPoseScore, shootingPoseScore))
+                .setLinearHeadingInterpolation(fieldCrossingPoseScore.getHeading(), shootingPoseScore.getHeading())
                 .build();
 
 
-        flowerPrepareScoreFlowerPrepareAudience = follower.pathBuilder()
+        flowerPrepareScoreToFlowerPrepareAudience = follower.pathBuilder()
                 .addPath(new BezierLine(flowerPreparePoseScore, fieldCrossingPoseScore))
                 .setLinearHeadingInterpolation(flowerPreparePoseScore.getHeading(), fieldCrossingPoseScore.getHeading())
                 .addPath(new BezierLine(fieldCrossingPoseScore, flowerPreparePoseAudience))
@@ -328,43 +368,47 @@ public class AutoRedAudience extends BioBuzzAutoBase {
                 .build();
 
         //first tip failed
-        scoreFlowerPrepareAudience = follower.pathBuilder()
-                .addPath(new BezierLine(scorePose, flowerPreparePoseAudience))
-                .setLinearHeadingInterpolation(scorePose.getHeading(), flowerPreparePoseAudience.getHeading())
+        shootingAudienceToFlowerPrepareAudience = follower.pathBuilder()
+                .addPath(new BezierLine(shootingPoseAudience, flowerPreparePoseAudience))
+                .setLinearHeadingInterpolation(shootingPoseAudience.getHeading(), flowerPreparePoseAudience.getHeading())
                 .build();
 
-
-        flowerPrepareAudienceFlowerPrepareScore = follower.pathBuilder()
+        flowerPrepareAudienceToShootingScore = follower.pathBuilder()
                 .addPath(new BezierLine(flowerPreparePoseAudience, fieldCrossingPoseScore))
                 .setLinearHeadingInterpolation(flowerPreparePoseAudience.getHeading(), fieldCrossingPoseScore.getHeading())
-                .addPath(new BezierLine(fieldCrossingPoseScore, flowerPreparePoseScore))
-                .setLinearHeadingInterpolation(fieldCrossingPoseScore.getHeading(), flowerPreparePoseScore.getHeading())
+                .addPath(new BezierLine(fieldCrossingPoseScore, shootingPoseScore))
+                .setLinearHeadingInterpolation(fieldCrossingPoseScore.getHeading(), shootingPoseScore.getHeading())
+                .build();
+
+        shootingScoreToFlowerPrepareScore = follower.pathBuilder()
+                .addPath(new BezierLine(shootingPoseScore, flowerPreparePoseScore))
+                .setLinearHeadingInterpolation(shootingPoseScore.getHeading(), flowerPreparePoseScore.getHeading())
                 .build();
 
         //common for flower pickip
-        flowerPrepareFlowerAudience = follower.pathBuilder()
+        flowerPrepareAudienceToFlowerAudience = follower.pathBuilder()
                 .addPath(new BezierLine(flowerPreparePoseAudience, flowerPoseAudience))
                 .setLinearHeadingInterpolation(flowerPreparePoseAudience.getHeading(), flowerPoseAudience.getHeading())
                 .build();
 
-        flowerFlowerPrepareAudience = follower.pathBuilder()
+        flowerAudienceToFlowerPrepareAudience = follower.pathBuilder()
                 .addPath(new BezierLine(flowerPoseAudience, flowerPreparePoseAudience))
                 .setLinearHeadingInterpolation(flowerPoseAudience.getHeading(), flowerPreparePoseAudience.getHeading())
                 .build();
 
 
-        flowerPrepareFlowerScore = follower.pathBuilder()
+        flowerPrepareScoreToFlowerScore = follower.pathBuilder()
                 .addPath(new BezierLine(flowerPreparePoseScore, flowerPoseScore))
                 .setLinearHeadingInterpolation(flowerPreparePoseScore.getHeading(), flowerPoseScore.getHeading())
                 .build();
 
-        flowerFlowerPrepareScore = follower.pathBuilder()
+        flowerScoreToFlowerPrepareScore = follower.pathBuilder()
                 .addPath(new BezierLine(flowerPoseScore, flowerPreparePoseScore))
                 .setLinearHeadingInterpolation(flowerPoseScore.getHeading(), flowerPreparePoseScore.getHeading())
                 .build();
 
 
-        flowerPrepareScorePark = follower.pathBuilder()
+        flowerPrepareScoreToPark = follower.pathBuilder()
                 .addPath(new BezierLine(flowerPreparePoseScore, fieldCrossingPoseScore))
                 .setLinearHeadingInterpolation(flowerPreparePoseScore.getHeading(), fieldCrossingPoseScore.getHeading())
                 .addPath(new BezierLine(fieldCrossingPoseScore, parkPose))

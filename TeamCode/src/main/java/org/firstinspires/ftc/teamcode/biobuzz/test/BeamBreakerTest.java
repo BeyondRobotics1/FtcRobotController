@@ -49,21 +49,11 @@ public class BeamBreakerTest extends LinearOpMode {
                     telemetry.addLine("Digital Channel is null");
             }
 
-//            // Read the sensor state (true = HIGH, false = LOW)
-//            boolean stateHigh = laserNectar.getState();
-//
-//            // Active-HIGH: HIGH means an object is detected
-//            boolean detected = stateHigh;
-//
-//            // Display detection state
-//            if (detected) {
-//                telemetry.addLine("Object detected!");
-//            } else {
-//                telemetry.addLine("No object detected");
-//            }
-//
-//            // Display the raw HIGH/LOW signal for reference
-//            telemetry.addData("Raw (HIGH/LOW)", stateHigh);
+            telemetry.addData("Nectar Raw (HIGH/LOW)", nectarBeamBreaker.getState());
+
+
+            // Display the raw HIGH/LOW signal for reference
+            //telemetry.addData("Raw (HIGH/LOW)", stateHigh);
             telemetry.update();
         }
     }

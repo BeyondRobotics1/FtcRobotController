@@ -25,14 +25,6 @@ public class VelocityPIDFShooter {
     public static final double DEFAULT_READY_TOLERANCE_TICKS_PER_SECOND = 100.0;
     public static final double DEFAULT_READY_STABLE_TIME_SECONDS = 0.15;
 
-    public enum ShootingLocation {
-        NOT_IN_SHOOTING_RANGE,
-        FAR_FAR,
-        FAR,
-        MEDIUM,
-        NEAR
-    }
-
     private final DcMotorEx flywheel;
     private final LinearOpMode mode;
     private final double maxTicksPerSecond;
@@ -43,7 +35,7 @@ public class VelocityPIDFShooter {
     private final double targetSpeedNear;
     private final double targetSpeedStandBy;
 
-    private ShootingLocation shootingLocation = ShootingLocation.MEDIUM;
+    private ShootingZone shootingLocation = ShootingZone.MEDIUM;
     private double targetSpeed;
     private double targetVelocity;
     private double readyToleranceTicksPerSecond = DEFAULT_READY_TOLERANCE_TICKS_PER_SECOND;
@@ -214,7 +206,7 @@ public class VelocityPIDFShooter {
         return Math.abs(flywheel.getPower());
     }
 
-    public void setShootingLocation(ShootingLocation position) {
+    public void setShootingLocation(ShootingZone position) {
         if (position == null) {
             throw new IllegalArgumentException("position cannot be null");
         }
@@ -225,7 +217,7 @@ public class VelocityPIDFShooter {
         }
     }
 
-    public ShootingLocation getShooterPosition() {
+    public ShootingZone getShooterPosition() {
         return shootingLocation;
     }
 

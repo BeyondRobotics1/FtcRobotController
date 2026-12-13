@@ -92,19 +92,19 @@ public class VelocityPIDFShooterGroup {
             nectarShooter.stop();
     }
 
-    public void setPollenShootingLocation(VelocityPIDFShooter.ShootingLocation position)
+    public void setPollenShootingLocation(ShootingZone position)
     {
         if(pollenShooterEnabled)
             pollenShooter.setShootingLocation(position);
     }
 
-    public void setNectarShootingLocation(VelocityPIDFShooter.ShootingLocation position)
+    public void setNectarShootingLocation(ShootingZone position)
     {
         if(nectarShooterEnabled)
             nectarShooter.setShootingLocation(position);
     }
 
-    public void setShootingLocation(VelocityPIDFShooter.ShootingLocation position) {
+    public void setShootingLocation(ShootingZone position) {
 
         setPollenShootingLocation(position);
         setNectarShootingLocation(position);
