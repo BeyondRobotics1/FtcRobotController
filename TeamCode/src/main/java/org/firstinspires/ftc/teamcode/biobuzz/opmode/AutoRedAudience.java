@@ -21,7 +21,9 @@ public class AutoRedAudience extends BioBuzzAutoBase {
             BioBuzzDashboard.RED_GARDEN_POSE.getHeading(AngleUnit.RADIANS));
 
     private final Pose shootingPoseAudience = new Pose(54, 7.125, Math.toRadians(180));
-    private final Pose shootingPoseScore = new Pose(36, 129.5, Math.toRadians(90));
+    private final Pose shootingPoseScore = new Pose(36, 131, Math.toRadians(90));
+    private final double shootingServoPositionScore = 0.05;
+    private final double shootingServoPositionFlower = 0.03;
 
     private final Pose fieldCrossingPoseAudience = new Pose(24, 25, Math.toRadians(90));
     private final Pose fieldCrossingPoseScore = new Pose(24, 94, Math.toRadians(90));
@@ -29,8 +31,8 @@ public class AutoRedAudience extends BioBuzzAutoBase {
     private final Pose flowerPreparePoseScore = new Pose(49, 118, Math.toRadians(90));
     private final Pose flowerPoseScore = new Pose(49, 127.5, Math.toRadians(90));
 
-    private final Pose flowerPreparePoseAudience = new Pose(22, 49, Math.toRadians(180));
-    private final Pose flowerPoseAudience = new Pose(15, 49, Math.toRadians(180));
+    private final Pose flowerPreparePoseAudience = new Pose(22, 47.5, Math.toRadians(180));
+    private final Pose flowerPoseAudience = new Pose(15, 47.5, Math.toRadians(180));
 
     private final Pose parkPose = new Pose(BioBuzzDashboard.RED_AUDIENCE_AUTO_PARK_POSE.getX(DistanceUnit.INCH),
             BioBuzzDashboard.RED_AUDIENCE_AUTO_PARK_POSE.getY(DistanceUnit.INCH),
@@ -119,21 +121,7 @@ public class AutoRedAudience extends BioBuzzAutoBase {
                     pathTimer.resetTimer();
                     setPathState(5);
                 }
-                break;
-            case 5: //pickup pollens at garden
-                if (pathTimer.getElapsedTime() > AUTO_GARDEN_WAIT_TIME_MS) {
 
-                    follower.followPath(gardenToShootingAudience, true);
-
-                    setPathState(6);
-                }
-                break;
-
-            case 6: //pickup pollens at garden
-                if (!follower.isBusy()) {
-                    pathTimer.resetTimer();
-                    setPathState(7);
-                }
                 break;
             case 7: //pickup pollens at garden
                 //Use camera and check if hive tipped or not
@@ -149,56 +137,57 @@ public class AutoRedAudience extends BioBuzzAutoBase {
 
     public void firstTipFailedBranch() {
         switch (pathState) {
-            case 100:
+            case 100: //pickup pollens at garden & shoot at audience side
+                if (pathTimer.getElapsedTime() > AUTO_GARDEN_WAIT_TIME_MS) {
+
+                    follower.followPath(gardenToShootingAudience, true);
+
+                    setPathState(101);
+                }
+                break;
+            case 101: //
+                if (!follower.isBusy()) {
+                    pathTimer.resetTimer();
+                    setPathState(102);
+                }
+                break;
+            case 102:
                 intake.setIntakeMode(Intake.IntakeMode.FEED);
                 triggers.open();
                 pathTimer.resetTimer();
-                setPathState(101);
+                setPathState(103);
                 break;
-            case 101: //shoot
+            case 103: //shoot
                 if (pathTimer.getElapsedTime() > AUTO_SHOOT_WAIT_TIME_MS) {
 
                     intake.setIntakeMode(Intake.IntakeMode.OUT);
                     triggers.close();
                     follower.followPath(shootingAudienceToFlowerPrepareAudience, true);
 
-                    setPathState(102);
-                }
-                break;
-            case 102:
-                if (!follower.isBusy()) {
-                    wedge.down();
-                    pathTimer.resetTimer();
-                    setPathState(103);
-                }
-                break;
-            case 103:
-                if (pathTimer.getElapsedTime() > 150) {
-                    shooters.setShootingLocation(ShootingZone.NEAR);
-
-                    intake.setIntakeMode(Intake.IntakeMode.IN);
-                    follower.followPath(flowerPrepareAudienceToFlowerAudience, true);
                     setPathState(104);
                 }
                 break;
             case 104:
                 if (!follower.isBusy()) {
+                    wedge.down();
+                    pathTimer.resetTimer();
+                    setPathState(105);
+                }
+                break;
+            case 105:
+                if (pathTimer.getElapsedTime() > AUTO_WEDGE_DOWN_WAIT_TIME_MS) {
+                    shooters.setShootingLocation(ShootingZone.MEDIUM);
+
+                    intake.setIntakeMode(Intake.IntakeMode.IN);
+                    follower.followPath(flowerPrepareAudienceToFlowerAudience, true);
+                    setPathState(106);
+                }
+                break;
+            case 106:
+                if (!follower.isBusy()) {
                     pathTimer.resetTimer();
                     setPathState(107);
                 }
-//            case 105: //shuffle
-//                wedge.shuffle();
-//                pathTimer.resetTimer();
-//                setPathState(106);
-//
-//                break;
-//            case 106:
-//                if (pathTimer.getElapsedTime() > 100) {
-//                    wedge.down();
-//                    pathTimer.resetTimer();
-//                    setPathState(107);
-//                }
-//                break;
             case 107: //pickup at flower
                 if (pathTimer.getElapsedTime() > AUTO_FLOWER_WAIT_TIME_MS) {
 
@@ -211,7 +200,7 @@ public class AutoRedAudience extends BioBuzzAutoBase {
                     wedge.up();
                     intake.setIntakeMode(Intake.IntakeMode.OUT);
 
-                    turret.setServoPosition(0.09,0.09);
+                    turret.setServoPosition(shootingServoPositionScore,shootingServoPositionScore);
 
                     follower.followPath(flowerPrepareAudienceToShootingScore, true);
                     setPathState(111);
@@ -229,10 +218,11 @@ public class AutoRedAudience extends BioBuzzAutoBase {
             case 112: //shoot
                 if (pathTimer.getElapsedTime() > AUTO_SHOOT_WAIT_TIME_MS) {
 
+                    shooters.setShootingLocation(ShootingZone.NEAR);
                     intake.setIntakeMode(Intake.IntakeMode.IDLE);
                     triggers.close();
 
-                    turret.setServoPosition(0.05,0.05);
+                    turret.setServoPosition(shootingServoPositionFlower,shootingServoPositionFlower);
 
                     //setPathState(-1);
 
@@ -250,7 +240,7 @@ public class AutoRedAudience extends BioBuzzAutoBase {
                 }
                 break;
             case 114:
-                if(pathTimer.getElapsedTime() > 150)
+                if(pathTimer.getElapsedTime() > AUTO_WEDGE_DOWN_WAIT_TIME_MS)
                 {
                     intake.setIntakeMode(Intake.IntakeMode.IN);
                     follower.followPath(flowerPrepareScoreToFlowerScore, true);
@@ -258,22 +248,6 @@ public class AutoRedAudience extends BioBuzzAutoBase {
                     setPathState(120);
                 }
             break;
-//            case 115:
-//                if(!follower.isBusy())
-//                {
-//                    wedge.shuffle();
-//                    pathTimer.resetTimer();
-//
-//                    setPathState(116);
-//                }
-//                break;
-//            case 116:
-//                if(pathTimer.getElapsedTime() > 100)
-//                {
-//                    wedge.down();
-//                    setPathState(120);
-//                }
-//                break;
 
             case 120:
                 if (!follower.isBusy()) {
@@ -287,7 +261,7 @@ public class AutoRedAudience extends BioBuzzAutoBase {
                 }
                 break;
             case 121:
-                if(pathTimer.getElapsedTime() > AUTO_FLOWER_WAIT_TIME_MS + AUTO_SHOOT_WAIT_TIME_MS) {
+                if(pathTimer.getElapsedTime() > AUTO_FLOWER_WAIT_TIME_MS) {
 
                     follower.followPath(flowerScoreToFlowerPrepareScore, true);
                     setPathState(122);
@@ -297,12 +271,6 @@ public class AutoRedAudience extends BioBuzzAutoBase {
                 if(!follower.isBusy()) {
                     wedge.up();
 
-                    setPathState(123);
-                }
-                break;
-            case 123: //shoot
-                //if (pathTimer.getElapsedTime() > AUTO_GARDEN_WAIT_TIME_MS) {
-
                     intake.setIntakeMode(Intake.IntakeMode.IDLE);
                     triggers.close();
                     stopShooter();
@@ -311,7 +279,7 @@ public class AutoRedAudience extends BioBuzzAutoBase {
                     follower.followPath(flowerPrepareScoreToPark, true);
 
                     setPathState(199);
-                //}
+                }
                 break;
 
             case 199: //end of auto
@@ -325,8 +293,103 @@ public class AutoRedAudience extends BioBuzzAutoBase {
     public void firstTipSuccessfulBranch()
     {
         switch (pathState) {
-            case 200:
+            case 200: //pickup pollens at garden & move to score side shooting position
+                if (pathTimer.getElapsedTime() > AUTO_GARDEN_WAIT_TIME_MS) {
 
+                    shooters.setShootingLocation(ShootingZone.MEDIUM);
+                    turret.setServoPosition(shootingServoPositionScore,shootingServoPositionScore);
+
+                    follower.followPath(gardenToShootingScore, true);
+
+                    setPathState(201);
+                }
+                break;
+            case 201: //
+                if (!follower.isBusy()) {
+                    pathTimer.resetTimer();
+                    setPathState(202);
+                }
+                break;
+            case 202:
+                intake.setIntakeMode(Intake.IntakeMode.FEED);
+                triggers.open();
+                pathTimer.resetTimer();
+                setPathState(203);
+                break;
+
+            case 203: //shoot
+                if (pathTimer.getElapsedTime() > AUTO_SHOOT_WAIT_TIME_MS) {
+
+                    shooters.setShootingLocation(ShootingZone.NEAR);
+                    intake.setIntakeMode(Intake.IntakeMode.IDLE);
+                    triggers.close();
+
+                    turret.setServoPosition(shootingServoPositionFlower,shootingServoPositionFlower);
+
+                    //setPathState(-1);
+
+                    follower.followPath(shootingScoreToFlowerPrepareScore, true);
+
+                    setPathState(213);
+                }
+                break;
+            case 213:
+                if(!follower.isBusy())
+                {
+                    wedge.down();
+                    pathTimer.resetTimer();
+                    setPathState(214);
+                }
+                break;
+            case 214:
+                if(pathTimer.getElapsedTime() > AUTO_WEDGE_DOWN_WAIT_TIME_MS)
+                {
+                    intake.setIntakeMode(Intake.IntakeMode.IN);
+                    follower.followPath(flowerPrepareScoreToFlowerScore, true);
+
+                    setPathState(220);
+                }
+                break;
+
+            case 220:
+                if (!follower.isBusy()) {
+
+                    intake.setIntakeMode(Intake.IntakeMode.FEED);
+                    triggers.open();
+                    pathTimer.resetTimer();
+
+                    pathTimer.resetTimer();
+                    setPathState(221);
+                }
+                break;
+            case 221:
+                if(pathTimer.getElapsedTime() > AUTO_FLOWER_WAIT_TIME_MS) {
+
+                    follower.followPath(flowerScoreToFlowerPrepareScore, true);
+                    setPathState(222);
+                }
+                break;
+            case 222:
+                if(!follower.isBusy()) {
+                    wedge.up();
+
+                    intake.setIntakeMode(Intake.IntakeMode.IDLE);
+                    triggers.close();
+                    stopShooter();
+                    turret.resetTurretHeading();
+
+                    follower.followPath(flowerPrepareScoreToPark, true);
+
+                    setPathState(299);
+                }
+                break;
+
+                //pickup audience side flower code (TBD)
+
+            case 299: //end of auto
+                if (!follower.isBusy()) {
+                    setPathState(-1);
+                }
                 break;
         }
     }

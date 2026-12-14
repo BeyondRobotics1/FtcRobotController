@@ -19,7 +19,10 @@ public class VelocityPIDFShooterGroup {
                 Shooter.kTargetSpeedFarPollen,
                 Shooter.kTargetSpeedMediumPollen,
                 Shooter.kTargetSpeedNearPollen,
-                Shooter.kTargetSpeedStandByPollen);
+                Shooter.kTargetSpeedStandByPollen,
+                Shooter.kTargetSpeedAutoAtFlower);
+
+        pollenShooter.setPIDParameters(5, 5, 5, 17);
 
         // Enable when the nectar flywheel is installed and configured.
         nectarShooter = new VelocityPIDFShooter(
@@ -30,6 +33,7 @@ public class VelocityPIDFShooterGroup {
                 Shooter.kTargetSpeedFarNectar,
                 Shooter.kTargetSpeedMediumNectar,
                 Shooter.kTargetSpeedNearNectar,
+                Shooter.kTargetSpeedStandByNectar,
                 Shooter.kTargetSpeedStandByNectar);
 
         //by default, shooters are enabled

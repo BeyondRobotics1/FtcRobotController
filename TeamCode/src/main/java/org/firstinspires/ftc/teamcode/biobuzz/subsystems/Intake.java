@@ -90,7 +90,7 @@ public class Intake {
             transferMotor.setPower(-0.5);//-0.4
         }
         else if (intakeMode == org.firstinspires.ftc.teamcode.biobuzz.subsystems.Intake.IntakeMode.FEED) {
-            intake(0.9);//0.7
+            intake(1);//0.7
         }
         else if (intakeMode == org.firstinspires.ftc.teamcode.biobuzz.subsystems.Intake.IntakeMode.SLOW_FEED)
         {

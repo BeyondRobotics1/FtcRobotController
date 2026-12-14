@@ -17,7 +17,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 @Config
 @TeleOp(name = "Concept: ColorSensorTest", group = "Concept")
-//@Disabled
+@Disabled
 
 public class ColorSensorTest extends LinearOpMode {
 

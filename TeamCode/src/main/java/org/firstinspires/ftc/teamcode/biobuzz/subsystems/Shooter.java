@@ -15,7 +15,7 @@ public class Shooter {
 
     public enum ShootingLocation
     {
-        //AUTO,
+        AUTO,
         FAR_FAR,
         FAR,
         MEDIUM,
@@ -43,13 +43,14 @@ public class Shooter {
     public static double kTargetSpeedFarFarPollen = 0.57;
     public static double kTargetSpeedFarPollen = 0.55;
     public static double kTargetSpeedMediumPollen = 0.53;
-    public static double kTargetSpeedNearPollen = 0.49;
+    public static double kTargetSpeedNearPollen = 0.515;
     public static double kTargetSpeedStandByPollen = kTargetSpeedNearPollen;
+    public static double kTargetSpeedAutoAtFlower = 0.515;
 
     //shooting speed for Nectar
-    public static double kTargetSpeedFarFarNectar = 0.55;
-    public static double kTargetSpeedFarNectar = 0.55;
-    public static double kTargetSpeedMediumNectar = 0.55;
+    public static double kTargetSpeedFarFarNectar = 0.60;
+    public static double kTargetSpeedFarNectar = 0.59;
+    public static double kTargetSpeedMediumNectar = 0.57;
     public static double kTargetSpeedNearNectar = 0.55;
     public static double kTargetSpeedStandByNectar = 0.2;
 
@@ -149,6 +150,10 @@ public class Shooter {
                 break;
             case MEDIUM:
                 targetSpeed = targetSpeedMedium;
+                break;
+            case AUTO:
+                targetSpeed = kTargetSpeedAutoAtFlower;
+                break;
             default:
                 targetSpeed = targetSpeedMedium;
                 break;

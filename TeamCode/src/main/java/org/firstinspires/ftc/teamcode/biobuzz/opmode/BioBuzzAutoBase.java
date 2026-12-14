@@ -36,10 +36,11 @@ public abstract class BioBuzzAutoBase extends LinearOpMode {
 
     private boolean shooterRunning;
 
-    public static int AUTO_WARMUP_WAIT_TIME_MS = 4000;
+    public static int AUTO_WARMUP_WAIT_TIME_MS = 3500;
     public static int AUTO_SHOOT_WAIT_TIME_MS = 1000;
     public static int AUTO_GARDEN_WAIT_TIME_MS = 1000;
     public static int AUTO_FLOWER_WAIT_TIME_MS = 1500;
+    public static int AUTO_WEDGE_DOWN_WAIT_TIME_MS = 150;
 
     protected BioBuzzAutoBase(String modeName, int alliance, double turretServoPosition) {
         this.selectedModeLabel = "Auto " + modeName + " selected";

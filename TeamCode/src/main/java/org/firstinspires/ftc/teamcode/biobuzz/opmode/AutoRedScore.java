@@ -9,6 +9,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Shooter;
+import org.firstinspires.ftc.teamcode.biobuzz.subsystems.ShootingZone;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Turret;
 
 @Autonomous(name = "BioBuzz Auto RED SCORE", group = "BioBuzz")
@@ -40,8 +41,16 @@ public class AutoRedScore extends BioBuzzAutoBase {
     protected void autonomousPathUpdate() {
         switch (pathState) {
             case 0:
-                if (pathTimer.getElapsedTime() > 15000) {//wait 15 seconds to start shooter
+                if (pathTimer.getElapsedTime() > 8000) {//wait 15 seconds to start shooter
+                    turret.setServoPosition(0.485, 0.485);
+                    shooters.setShootingLocation(ShootingZone.MEDIUM);
                     startShooter(Shooter.kTargetSpeedMediumPollen);
+
+//                    try {
+//                        warmUpShooter();
+//                    } catch (InterruptedException e) {
+//                        throw new RuntimeException(e);
+//                    }
 
                     pathTimer.resetTimer();
 
@@ -49,7 +58,8 @@ public class AutoRedScore extends BioBuzzAutoBase {
                 }
                 break;
             case 1:
-                if (pathTimer.getElapsedTime() > 5000) { //wait 5 more seconds to shoot
+                if (shooters.isPollenFlyWheelReady() ||
+                        pathTimer.getElapsedTime() > 12000) { //wait 7 more seconds to shoot
 
                     intake.setIntakeMode(Intake.IntakeMode.FEED);
                     triggers.open();
@@ -83,6 +93,7 @@ public class AutoRedScore extends BioBuzzAutoBase {
             case 4:
                 if (pathTimer.getElapsedTime() > 1000)
                 {
+                    turret.resetTurretHeading();
                     intake.setIntakeMode(Intake.IntakeMode.IDLE);
                     triggers.close();
                     stopShooter();

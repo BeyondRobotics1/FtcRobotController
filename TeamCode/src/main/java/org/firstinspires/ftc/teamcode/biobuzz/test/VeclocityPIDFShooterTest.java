@@ -16,7 +16,7 @@ import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Wedge;
 
 import java.util.List;
 
-@TeleOp(name = "PIDF Shooter Test", group = "BioBuzz Test")
+@TeleOp(name = "Velocity PIDF Shooter Test", group = "BioBuzz Test")
 public class VeclocityPIDFShooterTest extends LinearOpMode {
     private Intake intake;
     private VelocityPIDFShooterGroup shooters;
@@ -52,9 +52,9 @@ public class VeclocityPIDFShooterTest extends LinearOpMode {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
         }
 
-//        PIDFCoefficients pidf = shooters.getPollenShooter().getPIDParameters();
-//        telemetry.addData("Hub velocity PIDF", "P %.4f  I %.4f  D %.4f  F %.4f",
-//                pidf.p, pidf.i, pidf.d, pidf.f);
+        PIDFCoefficients pidf = shooters.getPollenShooter().getPIDParameters();
+        telemetry.addData("Hub velocity PIDF", "P %.4f  I %.4f  D %.4f  F %.4f",
+                pidf.p, pidf.i, pidf.d, pidf.f);
         telemetry.addLine("Right bumper: toggle intake");
         telemetry.addLine("Right trigger: reverse intake");
         telemetry.addLine("Left bumper: open triggers");

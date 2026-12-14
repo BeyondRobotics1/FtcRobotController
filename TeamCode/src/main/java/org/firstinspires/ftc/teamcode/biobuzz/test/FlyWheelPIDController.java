@@ -15,8 +15,7 @@ import com.qualcomm.robotcore.util.Range;
 
 import java.util.List;
 
-//@Disabled
-
+@Disabled
 @Config
 @TeleOp(name = "FlyWheelPIDController Tuner", group = "BioBuzz Test")
 public class FlyWheelPIDController  extends LinearOpMode {
