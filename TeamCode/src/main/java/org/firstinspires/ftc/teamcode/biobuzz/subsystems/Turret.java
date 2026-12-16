@@ -48,10 +48,10 @@ public class Turret {
     public static final double CENTER_SERVO_POSITION = 0.5;//
 
     //servo positions for auto
-    public static final double RED_AUDIENCE_AUTO_SERVO_POSITION = 0.25;//0.233
+    public static final double RED_AUDIENCE_AUTO_SERVO_POSITION = 0.24;//0.233
     public static final double RED_SCORE_AUTO_SERVO_POSITION = 0.5;
     public static final double BLUE_AUDIENCE_AUTO_SERVO_POSITION = 0.5;
-    public static final double BLUE_SCORE_AUTO_SERVO_POSITION = 0.25;
+    public static final double BLUE_SCORE_AUTO_SERVO_POSITION = 0.24;
 
     //
     public static final double TURRET_CENTER_OFFSET_DEGREES = 0;
@@ -137,10 +137,10 @@ public class Turret {
 
 //            mode.telemetry.addLine(" ");
 //
-//            mode.telemetry.addData("Pollen turret x", "%.3f", pollenAim.turretX);
-//            mode.telemetry.addData("Pollen turret y", "%.3f", pollenAim.turretY);
-//            mode.telemetry.addData("Pollen turret angle", "%.3f", pollenAim.turretAngleDegrees);
-//            mode.telemetry.addData("Pollen servo position", "%.5f", pollenAim.servoPosition);
+            mode.telemetry.addData("Pollen turret x", "%.3f", pollenAim.turretX);
+            mode.telemetry.addData("Pollen turret y", "%.3f", pollenAim.turretY);
+            mode.telemetry.addData("Pollen turret angle", "%.3f", pollenAim.turretAngleDegrees);
+            mode.telemetry.addData("Pollen servo position", "%.5f", pollenAim.servoPosition);
 
 //            mode.telemetry.addData("Nectar turret x", "%.3f", nectarAim.turretX);
 //            mode.telemetry.addData("Nectar turret y", "%.3f", nectarAim.turretY);

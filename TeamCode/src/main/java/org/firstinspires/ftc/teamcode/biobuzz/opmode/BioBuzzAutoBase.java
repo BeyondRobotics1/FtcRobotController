@@ -10,6 +10,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Intake;
+import org.firstinspires.ftc.teamcode.biobuzz.subsystems.ShootingZone;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.TriggerGroup;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Turret;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.VelocityPIDFShooterGroup;
@@ -38,9 +39,13 @@ public abstract class BioBuzzAutoBase extends LinearOpMode {
 
     public static int AUTO_WARMUP_WAIT_TIME_MS = 3500;
     public static int AUTO_SHOOT_WAIT_TIME_MS = 1000;
-    public static int AUTO_GARDEN_WAIT_TIME_MS = 1000;
+    public static int AUTO_GARDEN_WAIT_TIME_MS = 1500;
     public static int AUTO_FLOWER_WAIT_TIME_MS = 1500;
     public static int AUTO_WEDGE_DOWN_WAIT_TIME_MS = 150;
+    public static int AUTO_RED_SCORE_SIDE_WAIT_TIME_MS = 10000;
+    public static int AUTO_RED_AUDIENCE_SIDE_WAIT_TIME_MS = 7000;
+    public static int AUTO_BLUE_SCORE_SIDE_WAIT_TIME_MS = 10000;
+    public static int AUTO_BLUE_AUDIENCE_SIDE_WAIT_TIME_MS = 10000;
 
     protected BioBuzzAutoBase(String modeName, int alliance, double turretServoPosition) {
         this.selectedModeLabel = "Auto " + modeName + " selected";
@@ -112,10 +117,8 @@ public abstract class BioBuzzAutoBase extends LinearOpMode {
     }
 
     protected final void warmUpShooter() throws InterruptedException {
-        //startShooter(0.9);
-        //sleep(150);
         final int warmupSteps = 8;
-        final double warmupPower = 0.6;
+        final double warmupPower = 0.8;
         for (int step = 1; step <= warmupSteps && !isStopRequested(); step++) {
             shooters.setPower(warmupPower * step / warmupSteps);
             sleep(25);
@@ -133,6 +136,7 @@ public abstract class BioBuzzAutoBase extends LinearOpMode {
         //for auto we only pollen shooter only
         //nectar shooter should be disabled to save battery
         shooters.enableNectarShooter(false);
+        shooters.setShootingLocation(ShootingZone.MEDIUM);
 
         telemetry.addLine("Initializing intake");
         intake = new Intake(hardwareMap, this);

@@ -199,7 +199,7 @@ public abstract class BioBuzzTeleOpBase extends LinearOpMode {
 
     private void warmUpShooter() throws InterruptedException {
         final int warmupSteps = 8;
-        final double warmupPower = 0.6;//0.65
+        final double warmupPower = 0.8;//0.65
         for (int step = 1; step <= warmupSteps && !isStopRequested(); step++) {
             shooters.setPower(warmupPower * step / warmupSteps);
             sleep(25);
@@ -291,7 +291,7 @@ public abstract class BioBuzzTeleOpBase extends LinearOpMode {
             else
                 shooters.setNectarShootingLocation(turret.getNectarTurretZone());
 
-            shooters.setPollenShootingLocation(turret.getPollenTurretZone());
+            //shooters.setPollenShootingLocation(turret.getPollenTurretZone());
         }
 
         if (isShooterOn) {

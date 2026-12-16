@@ -104,7 +104,6 @@ public class IMULocalizerTest extends LinearOpMode {
             hubs.forEach(LynxModule::clearBulkCache);
             localizer.update();
 
-            boolean isHeadingToGoal = localizer.isHeadingToGoal();
             ShootingZone pollenTurretZone = localizer.getPollenTurretZone();
             ShootingZone nectarTurretZone = localizer.getNectarTurretZone();
 
@@ -126,11 +125,6 @@ public class IMULocalizerTest extends LinearOpMode {
             telemetry.addData("Hive y", "%.3f", y0);
 
             telemetry.addLine(" ");
-
-            if(isHeadingToGoal)
-                telemetry.addLine("Heading to goal: Yes");
-            else
-                telemetry.addLine("Heading to goal: No");
 
             telemetry.addData("Robot center to goal (in)", "%.3f", distanceToGoal);
             telemetry.addData("Pollen turret to goal (in)", "%.3f",

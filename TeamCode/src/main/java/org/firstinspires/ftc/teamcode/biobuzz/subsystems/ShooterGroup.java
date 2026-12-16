@@ -21,7 +21,9 @@ public class ShooterGroup {
                 Shooter.kTargetSpeedFarFarPollen,
                 Shooter.kTargetSpeedFarPollen,
                 Shooter.kTargetSpeedMediumPollen,
-                Shooter.kTargetSpeedNearPollen);
+                Shooter.kTargetSpeedNearPollen,
+                Shooter.kTargetSpeedStandByPollen,
+                Shooter.kTargetSpeedAutoAtFlower);
 
         nectarShooter = new Shooter(hardwareMap,
                 linearOpMode,
@@ -33,7 +35,9 @@ public class ShooterGroup {
                 Shooter.kTargetSpeedFarFarNectar,
                 Shooter.kTargetSpeedFarNectar,
                 Shooter.kTargetSpeedMediumNectar,
-                Shooter.kTargetSpeedNearNectar);
+                Shooter.kTargetSpeedNearNectar,
+                Shooter.kTargetSpeedStandByNectar,
+                Shooter.kTargetSpeedAutoAtFlower);
 
         //by default, shooters are enabled
         pollenShooterEnabled = true;
@@ -74,7 +78,11 @@ public class ShooterGroup {
 
     public void togglePollenShooter()
     {
+
         pollenShooterEnabled = !pollenShooterEnabled;
+
+        if(!pollenShooterEnabled)
+            pollenShooter.stop();
     }
 
     //enable disable nectar shooter
@@ -86,34 +94,27 @@ public class ShooterGroup {
     public void toggleNectarShooter()
     {
         nectarShooterEnabled = !nectarShooterEnabled;
+
+        if(!nectarShooterEnabled)
+            nectarShooter.stop();
     }
 
-    public void setPollenShootingLocation(Shooter.ShootingLocation position)
+    public void setPollenShootingLocation(ShootingZone position)
     {
         if(pollenShooterEnabled)
             pollenShooter.setShootingLocation(position);
     }
 
-    public void setNectarShootingLocation(Shooter.ShootingLocation position)
+    public void setNectarShootingLocation(ShootingZone position)
     {
         if(nectarShooterEnabled)
             nectarShooter.setShootingLocation(position);
     }
 
-    public void setShootingLocation(Shooter.ShootingLocation position) {
+    public void setShootingLocation(ShootingZone position) {
 
         setPollenShootingLocation(position);
         setNectarShootingLocation(position);
-    }
-
-    public Shooter getPollenShooter()
-    {
-        return pollenShooter;
-    }
-
-    public Shooter getNectarShooter()
-    {
-        return nectarShooter;
     }
 
     public double getTotalCurrentAmps() {
@@ -126,11 +127,22 @@ public class ShooterGroup {
         return totalCurrent;
     }
 
-
-    public boolean isPollenFlyWheelReady(){
-        return pollenShooter.getIsFlyWheelReady();
+    public Shooter getPollenShooter()
+    {
+        return pollenShooter;
     }
-    public boolean isNectarFlyWheelReady(){
-        return nectarShooter.getIsFlyWheelReady();
+
+    public Shooter getNectarShooter()
+    {
+        return nectarShooter;
+    }
+
+    public boolean isPollenFlyWheelReady() {
+
+        return pollenShooterEnabled && pollenShooter.getIsFlyWheelReady();
+    }
+
+    public boolean isNectarFlyWheelReady() {
+        return nectarShooterEnabled && nectarShooter.getIsFlyWheelReady();
     }
 }

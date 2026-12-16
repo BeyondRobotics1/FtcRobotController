@@ -13,15 +13,6 @@ import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 public class Shooter {
     final public int kACHIEVABLE_MAX_TICKS_PER_SECOND = 2800;
 
-    public enum ShootingLocation
-    {
-        AUTO,
-        FAR_FAR,
-        FAR,
-        MEDIUM,
-        NEAR
-    }
-
     private DcMotorEx flywheel;
     private LinearOpMode mode;
 
@@ -42,10 +33,10 @@ public class Shooter {
     //shooting speed for Pollen
     public static double kTargetSpeedFarFarPollen = 0.57;
     public static double kTargetSpeedFarPollen = 0.55;
-    public static double kTargetSpeedMediumPollen = 0.53;
-    public static double kTargetSpeedNearPollen = 0.515;
+    public static double kTargetSpeedMediumPollen = 0.52;
+    public static double kTargetSpeedNearPollen = 0.5;
     public static double kTargetSpeedStandByPollen = kTargetSpeedNearPollen;
-    public static double kTargetSpeedAutoAtFlower = 0.515;
+    public static double kTargetSpeedAutoAtFlower = 0.50;
 
     //shooting speed for Nectar
     public static double kTargetSpeedFarFarNectar = 0.60;
@@ -75,13 +66,14 @@ public class Shooter {
     private double targetSpeedMedium;
     private double targetSpeedNear;
     private double targetSpeedStandBy;
+    private double targetSpeedAuto;
 
     //Internal states
     private boolean isFlyWheelReady;
     private double targetVelocity;
     private double targetSpeed;
 
-    ShootingLocation shootingLocation = ShootingLocation.MEDIUM;
+    ShootingZone shootingLocation = ShootingZone.MEDIUM;
     //used for PID control
     private double velocity, pid, ff, power;
 
@@ -95,7 +87,9 @@ public class Shooter {
                    double initTargetSpeedFarFar,
                    double initTargetSpeedFar,
                    double initTargetSpeedMedium,
-                   double initTargetSpeedNear){
+                   double initTargetSpeedNear,
+                   double initTargetSpeedStandBy,
+                   double initTargetSpeedAuto){
         this.mode = mode;
         flywheel = hardwareMap.get(DcMotorEx.class, motorName);
         flywheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -111,6 +105,8 @@ public class Shooter {
         targetSpeedFar = initTargetSpeedFar;
         targetSpeedMedium = initTargetSpeedMedium;
         targetSpeedNear = initTargetSpeedNear;
+        targetSpeedStandBy = initTargetSpeedStandBy;
+        targetSpeedAuto = initTargetSpeedAuto;
 
         controller = new PIDController(kP, kI, kD);
 
@@ -138,26 +134,7 @@ public class Shooter {
     }
 
     public void doFlyWheelPID(){
-        switch (shootingLocation) {
-            case NEAR:
-                targetSpeed = targetSpeedNear;
-                break;
-            case FAR:
-                targetSpeed = targetSpeedFar;
-                break;
-            case FAR_FAR:
-                targetSpeed = targetSpeedFarFar;
-                break;
-            case MEDIUM:
-                targetSpeed = targetSpeedMedium;
-                break;
-            case AUTO:
-                targetSpeed = kTargetSpeedAutoAtFlower;
-                break;
-            default:
-                targetSpeed = targetSpeedMedium;
-                break;
-        }
+        targetSpeed = getSelectedTargetSpeed();
 
         targetVelocity = targetSpeed * kACHIEVABLE_MAX_TICKS_PER_SECOND;
 
@@ -187,6 +164,24 @@ public class Shooter {
         flywheel.setPower(localPower);
     }
 
+    private double getSelectedTargetSpeed() {
+        switch (shootingLocation) {
+            case NEAR:
+                return targetSpeedNear;
+            case FAR:
+                return targetSpeedFar;
+            case FAR_FAR:
+                return targetSpeedFarFar;
+            case NOT_IN_SHOOTING_RANGE:
+                return targetSpeedStandBy;
+            case AUTO:
+                return targetSpeedAuto;
+            case MEDIUM:
+            default:
+                return targetSpeedMedium;
+        }
+    }
+
     public void stop(){
         flywheel.setPower(0);
         isFlyWheelReady = false;
@@ -200,12 +195,12 @@ public class Shooter {
         return Math.abs(flywheel.getPower());
     }
 
-    public void setShootingLocation(Shooter.ShootingLocation position)
+    public void setShootingLocation(ShootingZone position)
     {
         shootingLocation = position;
     }
 
-    public ShootingLocation getShooterPosition()
+    public ShootingZone getShooterPosition()
     {
         return shootingLocation;
     }

@@ -23,6 +23,7 @@ public class VelocityPIDFShooterGroup {
                 Shooter.kTargetSpeedAutoAtFlower);
 
         pollenShooter.setPIDParameters(5, 5, 5, 17);
+        //pollenShooter.setPIDParameters(10, 3, 0, 10);
 
         // Enable when the nectar flywheel is installed and configured.
         nectarShooter = new VelocityPIDFShooter(

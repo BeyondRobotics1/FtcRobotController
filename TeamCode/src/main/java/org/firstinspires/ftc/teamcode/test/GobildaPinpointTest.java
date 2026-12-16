@@ -40,11 +40,11 @@ public class GobildaPinpointTest extends OpMode {
         configurePinpoint();
 
         // Set the location of the robot - this should be the place you are starting the robot from
-        //pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 0));
+        pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 0));
 
         //blue auto starting point
         //pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 30.5, 130.5, AngleUnit.DEGREES, 90));
-        pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 31.875, 130, AngleUnit.DEGREES, 90));
+        //pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 31.875, 130, AngleUnit.DEGREES, 90));
 
         //red auto starting point
         //pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 30.5, 11, AngleUnit.DEGREES, -90));
@@ -55,27 +55,27 @@ public class GobildaPinpointTest extends OpMode {
     @Override
     public void loop() {
 
-        if(!isInitialPinpointPositionSet)
-        {
-            //blue
-            pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 31.875, 130, AngleUnit.DEGREES, 90));
-
-            //red
-            //pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 31.875, 11.25, AngleUnit.DEGREES, -90));
-            isInitialPinpointPositionSet = true;
-        }
+//        if(!isInitialPinpointPositionSet)
+//        {
+//            //blue
+//            pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 31.875, 130, AngleUnit.DEGREES, 90));
+//
+//            //red
+//            //pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 31.875, 11.25, AngleUnit.DEGREES, -90));
+//            isInitialPinpointPositionSet = true;
+//        }
 
         telemetry.addLine("Push your robot around to see it track");
         telemetry.addLine("Press A to reset the position");
         if(gamepad1.a){
             // You could use readings from April Tags here to give a new known position to the pinpoint
-            //pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 8, 55.5, AngleUnit.DEGREES, 0));
+            pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 0));
         }
         pinpoint.update();
         Pose2D pose2D = pinpoint.getPosition();
 
-        telemetry.addData("X coordinate (MM)", pose2D.getX(DistanceUnit.INCH));
-        telemetry.addData("Y coordinate (MM)", pose2D.getY(DistanceUnit.INCH));
+        telemetry.addData("X coordinate (INCH)", pose2D.getX(DistanceUnit.INCH));
+        telemetry.addData("Y coordinate (INCH)", pose2D.getY(DistanceUnit.INCH));
         telemetry.addData("Heading angle (DEGREES)", pose2D.getHeading(AngleUnit.DEGREES));
     }
 
@@ -91,7 +91,7 @@ public class GobildaPinpointTest extends OpMode {
          */
         //pinpoint.setOffsets(-84.0, -168.0, DistanceUnit.MM); //these are tuned for 3110-0002-0001 Product Insight #1
         //pinpoint.setOffsets(-106, -143.6, DistanceUnit.MM); //these are tuned for 3110-0002-0001 Product Insight #1
-        pinpoint.setOffsets(96, -143.72, DistanceUnit.MM); //these are tuned for 3110-0002-0001 Product Insight #1
+        pinpoint.setOffsets(96, -135.22, DistanceUnit.MM); //these are tuned for 3110-0002-0001 Product Insight #1
 
         /*
          * Set the kind of pods used by your robot. If you're using goBILDA odometry pods, select either

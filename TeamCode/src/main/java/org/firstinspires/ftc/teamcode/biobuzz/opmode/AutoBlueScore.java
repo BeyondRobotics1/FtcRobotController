@@ -15,18 +15,32 @@ public class AutoBlueScore extends BioBuzzAutoBase {
     private final Pose startPose = new Pose(BioBuzzDashboard.BLUE_SCORE_AUTO_START_POSE.getX(DistanceUnit.INCH),
             BioBuzzDashboard.BLUE_SCORE_AUTO_START_POSE.getY(DistanceUnit.INCH),
             BioBuzzDashboard.BLUE_SCORE_AUTO_START_POSE.getHeading(AngleUnit.RADIANS));
+
     private final Pose gardenPose = new Pose(BioBuzzDashboard.BLUE_GARDEN_POSE.getX(DistanceUnit.INCH),
             BioBuzzDashboard.BLUE_GARDEN_POSE.getY(DistanceUnit.INCH),
             BioBuzzDashboard.BLUE_GARDEN_POSE.getHeading(AngleUnit.RADIANS));
 
-    private final Pose scorePose = new Pose(56, 7, Math.toRadians(180));
-    private final Pose controlScoreToParkPose = new Pose(36, 30, Math.toRadians(90));
+    private final Pose shootingPoseAudience = new Pose(54, 17, Math.toRadians(180));
+    private final Pose shootingAudienceGardenControlPose = new Pose(41, 9, Math.toRadians(180));
+
+    private final Pose fieldCrossingPose = new Pose(26, 40, Math.toRadians(90));
+
+    private final Pose flowerPreparePose = new Pose(22, 47, Math.toRadians(180));
+    private final Pose flowerPose = new Pose(14.25, 47, Math.toRadians(180));
 
     private final Pose parkPose = new Pose(BioBuzzDashboard.BLUE_SCORE_AUTO_PARK_POSE.getX(DistanceUnit.INCH),
             BioBuzzDashboard.BLUE_SCORE_AUTO_PARK_POSE.getY(DistanceUnit.INCH),
             BioBuzzDashboard.BLUE_SCORE_AUTO_PARK_POSE.getHeading(AngleUnit.RADIANS));
 
-    private PathChain startScore, scoreGarden, gardenScore, scorePark;
+    private PathChain startToShootingAudience, shootingAudienceToGarden, gardenToShootingAudience;
+
+    //first tip failed path
+    private PathChain shootingToFlowerPrepare, flowerPrepareToShooting;
+
+    //common to both scenarios
+    private PathChain flowerPrepareToFlower, flowerToFlowerPrepare;
+
+    private PathChain shootingToPark;
 
     public AutoBlueScore() {
         super("BLUE SCORE", BioBuzzDashboard.ALLIANCE_BLUE,
@@ -47,7 +61,7 @@ public class AutoBlueScore extends BioBuzzAutoBase {
     protected void autonomousPathUpdate() {
         switch (pathState) {
             case 0:
-                follower.followPath(startScore, true); //grab garden
+                follower.followPath(startToShootingAudience, true); //grab garden
                 setPathState(1);
                 break;
             case 1:
@@ -57,7 +71,8 @@ public class AutoBlueScore extends BioBuzzAutoBase {
                 }
                 break;
             case 2:
-                if (pathTimer.getElapsedTime() > 2000) { //wait 2 second to shoot
+                if (shooters.isPollenFlyWheelReady() ||
+                        pathTimer.getElapsedTime() >= AUTO_WARMUP_WAIT_TIME_MS) { //wait to have consistent speed
 
                     intake.setIntakeMode(Intake.IntakeMode.FEED);
                     triggers.open();
@@ -66,72 +81,115 @@ public class AutoBlueScore extends BioBuzzAutoBase {
                     setPathState(3);
                 }
                 break;
+
             case 3:
-                if (pathTimer.getElapsedTime() > 2000) //wait for 2 second to complete shooting
+                if (pathTimer.getElapsedTime() > AUTO_SHOOT_WAIT_TIME_MS) //wait to complete shooting
                 {
-                    intake.setIntakeMode(Intake.IntakeMode.IDLE);
+                    intake.setIntakeMode(Intake.IntakeMode.IN);
                     triggers.close();
 
-                    pathTimer.resetTimer();
+                    follower.followPath(shootingAudienceToGarden, true); //grab garden
 
                     setPathState(4);
                 }
                 break;
             case 4:
-                if (pathTimer.getElapsedTime() > 500) { //try shoot if stuck
-                    intake.setIntakeMode(Intake.IntakeMode.FEED);
-                    triggers.open();
-
+                if (!follower.isBusy()) {
                     pathTimer.resetTimer();
-
-                    setPathState(10);
+                    setPathState(100);
                 }
                 break;
 
-            case 10:
-                if (pathTimer.getElapsedTime() > 1000) //wait for 1 second to complete shooting
+            case 100: //pickup pollens at garden & shoot at audience side
+                if (pathTimer.getElapsedTime() > AUTO_GARDEN_WAIT_TIME_MS) {
+                    follower.followPath(gardenToShootingAudience, true);
+                    setPathState(101);
+                }
+                break;
+            case 101:
+                if (!follower.isBusy()) {
+                    pathTimer.resetTimer();
+                    setPathState(102);
+                }
+                break;
+            case 102: //wait other side to finish
+                if (pathTimer.getElapsedTime() > AUTO_RED_AUDIENCE_SIDE_WAIT_TIME_MS)
                 {
-                    intake.setIntakeMode(Intake.IntakeMode.IN);
+                    intake.setIntakeMode(Intake.IntakeMode.FEED);
+                    triggers.open();
+                    pathTimer.resetTimer();
+                    setPathState(200);
+                }
+                break;
+            case 200:
+                if (pathTimer.getElapsedTime() > AUTO_SHOOT_WAIT_TIME_MS) {
+                    wedge.down();
+                    intake.setIntakeMode(Intake.IntakeMode.IDLE);
                     triggers.close();
+                    follower.followPath(shootingToFlowerPrepare, true);
 
-                    follower.followPath(scoreGarden, true); //grab garden
-
-                    setPathState(11);
+                    setPathState(201);
                 }
                 break;
-            case 11:
+            case 201:
+                if (!follower.isBusy()) {
+                    wedge.down();
+                    pathTimer.resetTimer();
+                    setPathState(202);
+                }
+                break;
+            case 202:
+                if (pathTimer.getElapsedTime() > AUTO_WEDGE_DOWN_WAIT_TIME_MS) {
+                    intake.setIntakeMode(Intake.IntakeMode.IN);
+                    follower.followPath(flowerPrepareToFlower, true); //move to flower
+                    pathTimer.resetTimer();
+                    setPathState(203);
+                }
+                break;
+            case 203:
+                if (pathTimer.getElapsedTime() > AUTO_FLOWER_WAIT_TIME_MS) {
+                    follower.followPath(flowerToFlowerPrepare, true);
+                    setPathState(204);
+                }
+                break;
+            case 204:
+                if (!follower.isBusy()) {
+                    wedge.up();
+                    intake.setIntakeMode(Intake.IntakeMode.IDLE);
+                    follower.followPath(flowerPrepareToShooting, true);
+                    setPathState(205);
+                }
+                break;
+            case 205:
                 if (!follower.isBusy()) {
                     pathTimer.resetTimer();
-                    setPathState(12);
+                    setPathState(300);
                 }
                 break;
-            case 12:
-                if (pathTimer.getElapsedTime() > 2000) {
-                    follower.followPath(gardenScore, true); //grab garden
-                    setPathState(13);
-                }
-                break;
-            case 13:
-                if (!follower.isBusy()) {
+
+            case 300:
+                if (pathTimer.getElapsedTime() > 200) {//stabilize
                     intake.setIntakeMode(Intake.IntakeMode.FEED);
                     triggers.open();
                     pathTimer.resetTimer();
-                    setPathState(14);
+                    setPathState(301);
                 }
                 break;
-            case 14:
-                if (pathTimer.getElapsedTime() > 1000)
+            case 301:
+                if(pathTimer.getElapsedTime() > AUTO_SHOOT_WAIT_TIME_MS)
                 {
+                    wedge.up();
+                    turret.resetTurretHeading();
                     intake.setIntakeMode(Intake.IntakeMode.IDLE);
                     triggers.close();
                     stopShooter();
 
-                    follower.followPath(scorePark, true); //grab garden
+                    follower.followPath(shootingToPark, true);
 
-                    setPathState(100);
+                    setPathState(302);
                 }
                 break;
-            case 100: //end of auto
+            case 302:
                 if (!follower.isBusy()) {
                     setPathState(-1);
                 }
@@ -141,26 +199,52 @@ public class AutoBlueScore extends BioBuzzAutoBase {
 
     @Override
     public void buildPaths() {
-        startScore = follower.pathBuilder()
-                .addPath(new BezierLine(startPose, scorePose))
-                .setLinearHeadingInterpolation(startPose.getHeading(), scorePose.getHeading())
+        startToShootingAudience = follower.pathBuilder()
+                .addPath(new BezierLine(startPose, shootingPoseAudience))
+                .setLinearHeadingInterpolation(startPose.getHeading(), shootingPoseAudience.getHeading())
                 .build();
 
-        scoreGarden = follower.pathBuilder()
-                .addPath(new BezierLine(scorePose, gardenPose))
-                .setLinearHeadingInterpolation(scorePose.getHeading(), gardenPose.getHeading())
+        shootingAudienceToGarden = follower.pathBuilder()
+                .addPath(new BezierLine(shootingPoseAudience, shootingAudienceGardenControlPose))
+                .setLinearHeadingInterpolation(shootingPoseAudience.getHeading(), shootingAudienceGardenControlPose.getHeading())
+                .addPath(new BezierLine(shootingAudienceGardenControlPose, gardenPose))
+                .setLinearHeadingInterpolation(shootingAudienceGardenControlPose.getHeading(), gardenPose.getHeading())
                 .build();
 
-        gardenScore = follower.pathBuilder()
-                .addPath(new BezierLine(gardenPose, scorePose))
-                .setLinearHeadingInterpolation(gardenPose.getHeading(), scorePose.getHeading())
+        gardenToShootingAudience = follower.pathBuilder()
+                .addPath(new BezierLine(gardenPose, shootingPoseAudience))
+                .setLinearHeadingInterpolation(gardenPose.getHeading(), shootingPoseAudience.getHeading())
                 .build();
 
-        scorePark = follower.pathBuilder()
-                .addPath(new BezierLine(scorePose, controlScoreToParkPose))
-                .setLinearHeadingInterpolation(scorePose.getHeading(), controlScoreToParkPose.getHeading())
-                .addPath(new BezierLine(controlScoreToParkPose, parkPose))
-                .setLinearHeadingInterpolation(controlScoreToParkPose.getHeading(), parkPose.getHeading())
+
+        //first tip failed
+        shootingToFlowerPrepare = follower.pathBuilder()
+                .addPath(new BezierLine(shootingPoseAudience, flowerPreparePose))
+                .setLinearHeadingInterpolation(shootingPoseAudience.getHeading(), flowerPreparePose.getHeading())
+                .build();
+
+        flowerPrepareToShooting = follower.pathBuilder()
+                .addPath(new BezierLine(flowerPreparePose, shootingPoseAudience))
+                .setLinearHeadingInterpolation(flowerPreparePose.getHeading(), shootingPoseAudience.getHeading())
+                .build();
+
+        //common for flower pickip
+        flowerPrepareToFlower = follower.pathBuilder()
+                .addPath(new BezierLine(flowerPreparePose, flowerPose))
+                .setLinearHeadingInterpolation(flowerPreparePose.getHeading(), flowerPose.getHeading())
+                .build();
+
+        flowerToFlowerPrepare = follower.pathBuilder()
+                .addPath(new BezierLine(flowerPose, flowerPreparePose))
+                .setLinearHeadingInterpolation(flowerPose.getHeading(), flowerPreparePose.getHeading())
+                .build();
+
+
+        shootingToPark = follower.pathBuilder()
+                .addPath(new BezierLine(shootingPoseAudience, fieldCrossingPose))
+                .setLinearHeadingInterpolation(shootingPoseAudience.getHeading(), fieldCrossingPose.getHeading())
+                .addPath(new BezierLine(fieldCrossingPose, parkPose))
+                .setLinearHeadingInterpolation(fieldCrossingPose.getHeading(), parkPose.getHeading())
                 .build();
     }
 }

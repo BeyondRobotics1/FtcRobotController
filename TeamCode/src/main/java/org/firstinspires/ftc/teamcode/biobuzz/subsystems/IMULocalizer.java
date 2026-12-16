@@ -16,9 +16,9 @@ public class IMULocalizer {
     public static final double LEFT_Y_SHOOTING_LIMIT_INCHES = BioBuzzDashboard.FIELD_SIZE_INCHES - RIGHT_Y_SHOOTING_LIMIT_INCHES;
 
 
-    public static final double FAR_FAR_ZONE_DISTANCE_INCHES = 60;//;
-    public static final double FAR_ZONE_DISTANCE_INCHES = 50;//;
-    public static final double MEDIUM_ZONE_DISTANCE_INCHES = 40;//;
+    public static final double FAR_FAR_ZONE_DISTANCE_INCHES = 53;//;
+    public static final double FAR_ZONE_DISTANCE_INCHES = 43;//;
+    public static final double MEDIUM_ZONE_DISTANCE_INCHES = 33;//;
 
     private static final double FIELD_MIDPOINT_Y_INCHES = BioBuzzDashboard.FIELD_SIZE_INCHES / 2.0;
 
@@ -35,7 +35,7 @@ public class IMULocalizer {
 
     double botHeadingDegrees;
     double x, y; //coordinates in INCH
-    boolean isHeadingToGoal = true; //is robot heading to the hiv
+    //boolean isHeadingToGoal = true; //is robot heading to the hiv
     boolean isAudienceSide = true; //is robot is audience side
     ShootingZone pollenTurretZone = ShootingZone.MEDIUM;
     ShootingZone nectarTurretZone = ShootingZone.MEDIUM;
@@ -107,9 +107,9 @@ public class IMULocalizer {
         return nectarTurretDistanceToGoal;
     }
 
-    public boolean isHeadingToGoal() {
-        return isHeadingToGoal;
-    }
+//    public boolean isHeadingToGoal() {
+//        return isHeadingToGoal;
+//    }
 
     //check if robot is in audience side
     public boolean isAudienceSide()

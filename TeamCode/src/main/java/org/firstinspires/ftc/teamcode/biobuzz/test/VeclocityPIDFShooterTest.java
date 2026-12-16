@@ -144,7 +144,7 @@ public class VeclocityPIDFShooterTest extends LinearOpMode {
 
     private void warmUpShooter() throws InterruptedException {
         final int warmupSteps = 8;
-        final double warmupSpeed = 0.65;
+        final double warmupSpeed = 0.8;
 
         for (int step = 1; step <= warmupSteps && !isStopRequested(); step++) {
             shooters.setPower(warmupSpeed * step / warmupSteps);

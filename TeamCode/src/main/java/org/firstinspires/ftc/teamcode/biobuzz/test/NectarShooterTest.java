@@ -41,7 +41,9 @@ public class NectarShooterTest extends LinearOpMode {
                 Shooter.kTargetSpeedFarFarNectar,
                 Shooter.kTargetSpeedFarNectar,
                 Shooter.kTargetSpeedMediumNectar,
-                Shooter.kTargetSpeedNearNectar);
+                Shooter.kTargetSpeedNearNectar,
+                Shooter.kTargetSpeedStandByNectar,
+                Shooter.kTargetSpeedAutoAtFlower);
         shooter.setMotorDirection(DcMotorSimple.Direction.REVERSE);
         telemetry.addLine("Initializing intake");
         telemetry.update();

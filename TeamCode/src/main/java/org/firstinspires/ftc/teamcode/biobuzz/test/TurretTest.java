@@ -52,14 +52,14 @@ public class TurretTest  extends LinearOpMode {
             }
 
             telemetry.addLine("");
-            telemetry.addLine("WARNING: Select the right allaince!!!");
+            telemetry.addLine("WARNING: Select the right alliance!!!");
             telemetry.addLine("Gamepad1.A: Alliance RED");
             telemetry.addLine("Gamepad1.B: Alliance BLUE");
             telemetry.addLine("-----------------------");
             telemetry.addLine("Put Robot at IMU reset pose");
-            telemetry.addData("Auto end X (Inch):", robotPose.getX(DistanceUnit.INCH));
-            telemetry.addData("Auto end Y (Inch):", robotPose.getY(DistanceUnit.INCH));
-            telemetry.addData("Auto end Heading (Degree) :", robotPose.getHeading(AngleUnit.DEGREES));
+            telemetry.addData("IMU Reset X (Inch):", robotPose.getX(DistanceUnit.INCH));
+            telemetry.addData("IMU Reset Y (Inch):", robotPose.getY(DistanceUnit.INCH));
+            telemetry.addData("IMU Reset Heading (Degree) :", robotPose.getHeading(AngleUnit.DEGREES));
 
             telemetry.update();
         }

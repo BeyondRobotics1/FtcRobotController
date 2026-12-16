@@ -37,7 +37,9 @@ public class PollenShooterTest extends LinearOpMode {
                 Shooter.kTargetSpeedFarFarPollen,
                 Shooter.kTargetSpeedFarPollen,
                 Shooter.kTargetSpeedMediumPollen,
-                Shooter.kTargetSpeedNearPollen);
+                Shooter.kTargetSpeedNearPollen,
+                Shooter.kTargetSpeedStandByPollen,
+                Shooter.kTargetSpeedAutoAtFlower);
 
         telemetry.addLine("Initializing intake");
         telemetry.update();

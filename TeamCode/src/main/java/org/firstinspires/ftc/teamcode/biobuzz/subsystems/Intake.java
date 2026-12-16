@@ -20,23 +20,9 @@ public class Intake {
         IDLE
     }
 
-    public static double LED_OFF = 0;
-    public static double LED_RED = 0.277;
-    public static double LED_ORANGE = 0.333;
-    public static double LED_YELLOW = 0.388;
-    public static double LED_SAGE = 0.444;
-    public static double LED_GREEN = 0.5;
-    public static double LED_Azure = 0.555;
-    public static double LED_BLUE = 0.611;
-    public static double LED_INDIGO = 0.666;
-    public static double LED_VIOLET = 0.722;
-
     final private DcMotor intakeMotor;
     final private DcMotor transferMotor;
-    private Servo led;
     private LinearOpMode mode;
-
-    int latchLimit = 3;
 
 
     public Intake(HardwareMap hardwareMap, LinearOpMode linearOpMode)
@@ -90,7 +76,7 @@ public class Intake {
             transferMotor.setPower(-0.5);//-0.4
         }
         else if (intakeMode == org.firstinspires.ftc.teamcode.biobuzz.subsystems.Intake.IntakeMode.FEED) {
-            intake(1);//0.7
+            intake(0.85);//0.85
         }
         else if (intakeMode == org.firstinspires.ftc.teamcode.biobuzz.subsystems.Intake.IntakeMode.SLOW_FEED)
         {
