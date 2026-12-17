@@ -48,10 +48,10 @@ public class Turret {
     public static final double CENTER_SERVO_POSITION = 0.5;//
 
     //servo positions for auto
-    public static final double RED_AUDIENCE_AUTO_SERVO_POSITION = 0.24;//0.233
+    public static final double RED_AUDIENCE_AUTO_SERVO_POSITION = 0.25;//0.233
     public static final double RED_SCORE_AUTO_SERVO_POSITION = 0.5;
     public static final double BLUE_AUDIENCE_AUTO_SERVO_POSITION = 0.5;
-    public static final double BLUE_SCORE_AUTO_SERVO_POSITION = 0.24;
+    public static final double BLUE_SCORE_AUTO_SERVO_POSITION = 0.25;
 
     //
     public static final double TURRET_CENTER_OFFSET_DEGREES = 0;
@@ -98,33 +98,29 @@ public class Turret {
 
     public void autoAim(boolean enabled)
     {
-        if(localizer == null || !localizer.update())
+        if (localizer == null)
             return;
 
+        boolean poseReady = localizer.update();
+        mode.telemetry.addData("Pinpoint status", localizer.getPinpointStatus());
+        if (!poseReady)
+            return;
+
+        mode.telemetry.addData("Target side", localizer.isAudienceSide() ? "Audience" : "Score");
+        mode.telemetry.addData("Inside midfield buffer", localizer.isInsideMidfieldBuffer() ? "Yes" : "No");
+
+        //target pose
         x0 = localizer.getX0();
         y0 = localizer.getY0();
 
+        //robot pose
         x = localizer.getX();
         y = localizer.getY();
         heading = localizer.getHeading();
 
-//        mode.telemetry.addData("IMU Heading", "%.3f",  heading);
-//        mode.telemetry.addData("IMU x", "%.3f", x);
-//        mode.telemetry.addData("IMU y", "%.3f", y);
-//        mode.telemetry.addData("Hive x", "%.3f", x0);
-//        mode.telemetry.addData("Hive y", "%.3f", y0);
-
         //isHeadingToGoal = localizer.isHeadingToGoal();
 
         if(enabled) {
-
-//            if(!isHeadingToGoal)
-//            {
-//                mode.telemetry.addData("Bot Heading:", heading);
-//                mode.telemetry.addLine("Bot is not heading to goal, auto aiming skipped");
-//
-//                return;
-//            }
 
             AimSolution pollenAim = calculateAimSolution(
                     POLLEN_TURRET_FORWARD_OFFSET_INCHES,
@@ -137,15 +133,15 @@ public class Turret {
 
 //            mode.telemetry.addLine(" ");
 //
-            mode.telemetry.addData("Pollen turret x", "%.3f", pollenAim.turretX);
-            mode.telemetry.addData("Pollen turret y", "%.3f", pollenAim.turretY);
-            mode.telemetry.addData("Pollen turret angle", "%.3f", pollenAim.turretAngleDegrees);
-            mode.telemetry.addData("Pollen servo position", "%.5f", pollenAim.servoPosition);
+            mode.telemetry.addData("Robot", "X: %.2f, Y: %.2f, H: %.1f", x, y, heading);
+            mode.telemetry.addData("Target", "X: %.2f, Y: %.2f", x0, y0);
+            mode.telemetry.addData("Pollen turret", "X: %.2f, Y: %.2f, H: %.2f",
+                    pollenAim.turretX, pollenAim.turretY, pollenAim.turretAngleDegrees);
+            mode.telemetry.addData("Nectar turret", "X: %.2f, Y: %.2f, H: %.2f",
+                    nectarAim.turretX, nectarAim.turretY, nectarAim.turretAngleDegrees);
 
-//            mode.telemetry.addData("Nectar turret x", "%.3f", nectarAim.turretX);
-//            mode.telemetry.addData("Nectar turret y", "%.3f", nectarAim.turretY);
-//            mode.telemetry.addData("Nectar turret angle", "%.3f", nectarAim.turretAngleDegrees);
-//            mode.telemetry.addData("Nectar servo position", "%.5f", nectarAim.servoPosition);
+            mode.telemetry.addData("Servos", "P: %.4f, N: %.3f",
+                    pollenAim.servoPosition, nectarAim.servoPosition);
 
             mode.telemetry.addData("Distance to goal", "%.3f", localizer.getRobotDistanceToGoal());
             mode.telemetry.addData("Pollen Shooting Zone", localizer.getPollenTurretZone());

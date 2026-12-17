@@ -116,18 +116,9 @@ public abstract class BioBuzzAutoBase extends LinearOpMode {
         shooterRunning = false;
     }
 
-    protected final void warmUpShooter() throws InterruptedException {
-        final int warmupSteps = 8;
-        final double warmupPower = 0.8;
-        for (int step = 1; step <= warmupSteps && !isStopRequested(); step++) {
-            shooters.setPower(warmupPower * step / warmupSteps);
-            sleep(25);
-        }
-
-        for (int i = 0; i < 30 && !isStopRequested(); i++) {
-            shooters.doFlyWheelPID();
-            sleep(10);
-        }
+    protected final void warmUpShooter() {
+        // The active loop commands the selected preset and samples fresh encoder data.
+        shooterRunning = true;
     }
 
     private void initSubsystems(Pose2D startPose) {

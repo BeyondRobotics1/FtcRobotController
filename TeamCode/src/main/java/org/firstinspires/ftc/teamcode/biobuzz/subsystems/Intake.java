@@ -76,7 +76,7 @@ public class Intake {
             transferMotor.setPower(-0.5);//-0.4
         }
         else if (intakeMode == org.firstinspires.ftc.teamcode.biobuzz.subsystems.Intake.IntakeMode.FEED) {
-            intake(0.85);//0.85
+            intake(8);//0.85
         }
         else if (intakeMode == org.firstinspires.ftc.teamcode.biobuzz.subsystems.Intake.IntakeMode.SLOW_FEED)
         {
@@ -84,7 +84,7 @@ public class Intake {
         }
         else if (intakeMode == org.firstinspires.ftc.teamcode.biobuzz.subsystems.Intake.IntakeMode.MEDIUM_FEED)
         {
-            intake(0.7);
+            intake(0.75);//
         }
         else {
             intakeMotor.setPower(0);

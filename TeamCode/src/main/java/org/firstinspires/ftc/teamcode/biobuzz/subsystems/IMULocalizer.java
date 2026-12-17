@@ -21,11 +21,13 @@ public class IMULocalizer {
     public static final double MEDIUM_ZONE_DISTANCE_INCHES = 33;//;
 
     private static final double FIELD_MIDPOINT_Y_INCHES = BioBuzzDashboard.FIELD_SIZE_INCHES / 2.0;
+    private static final double GOAL_SWITCH_BUFFER_INCHES = 40;
 
     LinearOpMode mode;
     GoBildaPinpointDriver pinpoint;
 
-    Pose2D startPose;
+    private final Pose2D startPose;
+    private Pose2D pendingPose;
     Pose2D targetPose;
 
     double robotDistanceToGoal = 0.;
@@ -52,16 +54,9 @@ public class IMULocalizer {
         // Configure the sensor
         configurePinpoint();
 
-        // Set the location of the robot - this should be the place you are starting the robot from
-        //pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 0));
-        this.startPose = new Pose2D(DistanceUnit.INCH,
-                robotPose.getX(DistanceUnit.INCH),
-                robotPose.getY(DistanceUnit.INCH),
-                AngleUnit.DEGREES,
-                robotPose.getHeading(AngleUnit.DEGREES));
-        pinpoint.setPosition(robotPose);
-
-        updatePose(robotPose);
+        startPose = robotPose;
+        setIMUPose(startPose);
+        updatePose(startPose);
     }
 
     public double getHeading()
@@ -111,10 +106,15 @@ public class IMULocalizer {
 //        return isHeadingToGoal;
 //    }
 
-    //check if robot is in audience side
+    /** Returns whether the selected goal is the audience-side goal. */
     public boolean isAudienceSide()
     {
         return isAudienceSide;
+    }
+
+    /** Returns whether the current robot position is in the goal-switch buffer. */
+    public boolean isInsideMidfieldBuffer() {
+        return Math.abs(y - FIELD_MIDPOINT_Y_INCHES) <= GOAL_SWITCH_BUFFER_INCHES;
     }
 
     public ShootingZone getPollenTurretZone() {
@@ -127,14 +127,16 @@ public class IMULocalizer {
 
     public void setIMUPoseToRobotStartPose()
     {
-        if(pinpoint != null)
-            pinpoint.setPosition(startPose);
+        setIMUPose(startPose);
     }
 
     public void setIMUPose(Pose2D robotPose)
     {
-        if(pinpoint != null)
-            pinpoint.setPosition(robotPose);
+        pendingPose = robotPose;
+    }
+
+    public GoBildaPinpointDriver.DeviceStatus getPinpointStatus() {
+        return pinpoint.getDeviceStatus();
     }
 
     public boolean update()
@@ -144,6 +146,16 @@ public class IMULocalizer {
 
         // read from odometry pinpoint
         pinpoint.update();
+        if (getPinpointStatus() != GoBildaPinpointDriver.DeviceStatus.READY) {
+            return false;
+        }
+
+        if (pendingPose != null) {
+            pinpoint.setPosition(pendingPose);
+            pendingPose = null;
+            // The pose sampled above predates this write. Read it back on the next update.
+            return false;
+        }
 
         updatePose(pinpoint.getPosition());
         return true;
@@ -160,6 +172,11 @@ public class IMULocalizer {
     }
 
     private void updateTargetPose() {
+        // Keep aiming at the selected goal until the robot clears the midfield buffer.
+        if (targetPose != null && isInsideMidfieldBuffer()) {
+            return;
+        }
+
         // The lower-Y half is Red Audience and Blue Score.
         boolean lowerHalf = y <= FIELD_MIDPOINT_Y_INCHES;
         if (alliance == BioBuzzDashboard.ALLIANCE_RED) {
@@ -258,15 +275,7 @@ public class IMULocalizer {
         pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD,
                 GoBildaPinpointDriver.EncoderDirection.REVERSED);
 
-        /*
-         * Before running the robot, recalibrate the IMU. This needs to happen when the robot is stationary
-         * The IMU will automatically calibrate when first powered on, but recalibrating before running
-         * the robot is a good idea to ensure that the calibration is "good".
-         * resetPosAndIMU will reset the position to 0,0,0 and also recalibrate the IMU.
-         * This is recommended before you run your autonomous, as a bad initial calibration can cause
-         * an incorrect starting value for x, y, and heading.
-         */
-        pinpoint.resetPosAndIMU();
+        // Preserve gyro calibration across the autonomous-to-TeleOp handoff.
     }
 
 }

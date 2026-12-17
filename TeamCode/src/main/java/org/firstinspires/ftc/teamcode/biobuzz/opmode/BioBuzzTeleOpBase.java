@@ -92,19 +92,9 @@ public abstract class BioBuzzTeleOpBase extends LinearOpMode {
         turret.resetTurretHeading();
 
         gameTimer.resetTimer();
-        warmUpShooter();
         isIntakeOn = true;
 
-        boolean isInitialPinpointPositionSet = false;
-
         while (opModeIsActive() && !isStopRequested()) {
-
-            if(!isInitialPinpointPositionSet)
-            {
-                turret.setIMUPoseToRobotStartPose();
-                isInitialPinpointPositionSet = true;
-            }
-
             hubs.forEach(LynxModule::clearBulkCache);
 
             //updatePowerManagement();
@@ -197,20 +187,6 @@ public abstract class BioBuzzTeleOpBase extends LinearOpMode {
                 + " selected";
     }
 
-    private void warmUpShooter() throws InterruptedException {
-        final int warmupSteps = 8;
-        final double warmupPower = 0.8;//0.65
-        for (int step = 1; step <= warmupSteps && !isStopRequested(); step++) {
-            shooters.setPower(warmupPower * step / warmupSteps);
-            sleep(25);
-        }
-
-        for (int i = 0; i < 30 && !isStopRequested(); i++) {
-            shooters.doFlyWheelPID();
-            sleep(10);
-        }
-    }
-
     private void intakeOp() {
         if (gamepad1.rightBumperWasPressed()) {
             isIntakeOn = !isIntakeOn;
@@ -258,7 +234,7 @@ public abstract class BioBuzzTeleOpBase extends LinearOpMode {
         isHeadingToGoal = turret.isHeadingToGoal();
 
         //reset IMU using gamepad2.left_bumper
-        if (gamepad2.left_bumper) {
+        if (gamepad2.leftBumperWasPressed()) {
             turret.setIMUPose(imuResetPose());
         }
 
@@ -291,7 +267,7 @@ public abstract class BioBuzzTeleOpBase extends LinearOpMode {
             else
                 shooters.setNectarShootingLocation(turret.getNectarTurretZone());
 
-            //shooters.setPollenShootingLocation(turret.getPollenTurretZone());
+            shooters.setPollenShootingLocation(turret.getPollenTurretZone());
         }
 
         if (isShooterOn) {

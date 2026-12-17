@@ -43,7 +43,7 @@ public class Shooter {
     public static double kTargetSpeedFarNectar = 0.59;
     public static double kTargetSpeedMediumNectar = 0.57;
     public static double kTargetSpeedNearNectar = 0.55;
-    public static double kTargetSpeedStandByNectar = 0.2;
+    public static double kTargetSpeedStandByNectar = 0.3;
 
 
     private double kP;
