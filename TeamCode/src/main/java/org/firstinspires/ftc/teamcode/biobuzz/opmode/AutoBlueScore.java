@@ -20,7 +20,7 @@ public class AutoBlueScore extends BioBuzzAutoBase {
             BioBuzzDashboard.BLUE_GARDEN_POSE.getY(DistanceUnit.INCH),
             BioBuzzDashboard.BLUE_GARDEN_POSE.getHeading(AngleUnit.RADIANS));
 
-    private final Pose shootingPoseAudience = new Pose(54, 17, Math.toRadians(180));
+    private final Pose shootingPoseAudience = new Pose(55, 16, Math.toRadians(180));//54, 17
     private final Pose shootingAudienceGardenControlPose = new Pose(41, 9, Math.toRadians(180));
 
     private final Pose fieldCrossingPose = new Pose(26, 40, Math.toRadians(90));

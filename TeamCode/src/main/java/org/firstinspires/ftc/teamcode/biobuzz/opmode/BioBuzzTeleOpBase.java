@@ -16,6 +16,7 @@ import org.firstinspires.ftc.teamcode.biobuzz.subsystems.TriggerGroup;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.ShootingZone;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Turret;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.VelocityPIDFShooterGroup;
+import org.firstinspires.ftc.teamcode.biobuzz.subsystems.WarmupSequence;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Wedge;
 
 import java.util.List;
@@ -49,7 +50,6 @@ public abstract class BioBuzzTeleOpBase extends LinearOpMode {
     private boolean isShooterOn;
     private boolean enableAutoAiming = true;
     private boolean enableAutoShootingSpeed = true;
-    private boolean isHeadingToGoal;
     private int rumbleEndgame;
 
     int gamePieceCount = 0 ;
@@ -94,28 +94,34 @@ public abstract class BioBuzzTeleOpBase extends LinearOpMode {
         gameTimer.resetTimer();
         isIntakeOn = true;
 
-        while (opModeIsActive() && !isStopRequested()) {
-            hubs.forEach(LynxModule::clearBulkCache);
+        try {
+            while (opModeIsActive() && !isStopRequested()) {
+                hubs.forEach(LynxModule::clearBulkCache);
 
-            //updatePowerManagement();
+                //updatePowerManagement();
 
-            telemetry.addLine(selectedModeLabel());
-            telemetry.addLine("");
+                telemetry.addLine(selectedModeLabel());
+                telemetry.addLine("");
 
-            driveTrain.setPower(
-                    -gamepad1.left_stick_y,
-                    gamepad1.left_stick_x,
-                    gamepad1.right_stick_x);
+                driveTrain.setPower(
+                        -gamepad1.left_stick_y,
+                        gamepad1.left_stick_x,
+                        gamepad1.right_stick_x);
 
-            intakeOp();
-            turretOp();
-            shootOp();
-            wedgeOp();
-            doRumble();
+                intakeOp();
+                turretOp();
+                shootOp();
+                wedgeOp();
+                doRumble();
 
-            //powerManager.addTelemetry(telemetry);
+                //powerManager.addTelemetry(telemetry);
 
-            telemetry.update();
+                telemetry.update();
+            }
+        } finally {
+            shooters.stop();
+            intake.setIntakeMode(Intake.IntakeMode.IDLE);
+            triggers.close();
         }
     }
 
@@ -231,7 +237,6 @@ public abstract class BioBuzzTeleOpBase extends LinearOpMode {
     }
 
     private void turretOp() {
-        isHeadingToGoal = turret.isHeadingToGoal();
 
         //reset IMU using gamepad2.left_bumper
         if (gamepad2.leftBumperWasPressed()) {
@@ -251,15 +256,16 @@ public abstract class BioBuzzTeleOpBase extends LinearOpMode {
     }
 
     private void shootOp() {
+
         if (gamepad2.dpadUpWasPressed()) {
             enableAutoShootingSpeed = true;
         }
         if (gamepad2.dpadDownWasPressed()) {
             enableAutoShootingSpeed = false;
+            shooters.setNectarShootingLocation(ShootingZone.MEDIUM);
         }
 
-        // MEDIUM is currently the only enabled driver-controlled speed. Keeping
-        // this decision here gives both alliances identical shooter behavior.
+        // Select both targets before each flywheel evaluates its own handoff.
         if (!enableAutoShootingSpeed || gamePieceCount > 0) {
 
             if(!isNectarDetected)
@@ -271,7 +277,7 @@ public abstract class BioBuzzTeleOpBase extends LinearOpMode {
         }
 
         if (isShooterOn) {
-            shooters.doFlyWheelPID();
+            shooters.doTwoStageFlyWheelPID(WarmupSequence.TELEOP_TRANSITION_PERCENT);
         } else {
             shooters.stop();
         }

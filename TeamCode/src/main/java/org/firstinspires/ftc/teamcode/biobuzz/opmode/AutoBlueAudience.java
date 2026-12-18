@@ -8,7 +8,6 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Intake;
-import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Turret;
 
 @Autonomous(name = "BioBuzz Auto BLUE AUDIENCE", group = "BioBuzz")

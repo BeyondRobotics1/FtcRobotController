@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.biobuzz.test;
 
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.biobuzz.opmode.ShootAutoCompleteState;
@@ -12,15 +11,13 @@ import org.firstinspires.ftc.teamcode.biobuzz.subsystems.ShootingZone;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.TriggerGroup;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.VelocityPIDFShooter;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.VelocityPIDFShooterGroup;
+import org.firstinspires.ftc.teamcode.biobuzz.subsystems.WarmupSequence;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Wedge;
 
 import java.util.List;
 
 /** Shared test controls for a single BioBuzz velocity PIDF flywheel. */
 public abstract class VeclocityPIDFShooterTest extends LinearOpMode {
-    private static final long WARMUP_TIMEOUT_MS = 500;
-    private static final long WARMUP_SAMPLE_INTERVAL_MS = 10;
-
     private final boolean testNectar;
     private Intake intake;
     private VelocityPIDFShooterGroup shooters;
@@ -65,10 +62,9 @@ public abstract class VeclocityPIDFShooterTest extends LinearOpMode {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
         }
 
-        PIDFCoefficients pidf = activeShooter.getPIDParameters();
         telemetry.addData("Active shooter", activeShooterName);
-        telemetry.addData("Hub velocity PIDF", "P %.4f  I %.4f  D %.4f  F %.4f",
-                pidf.p, pidf.i, pidf.d, pidf.f);
+        telemetry.addData("Two-stage PIDF", "Switch at %.0f%% or %d ms",
+                WarmupSequence.TELEOP_TRANSITION_PERCENT, WarmupSequence.TWO_STAGE_TIMEOUT_MS);
         telemetry.addLine("Right bumper: toggle intake");
         telemetry.addLine("Right trigger: reverse intake");
         telemetry.addLine("Left bumper: open " + activeShooterName + " trigger");
@@ -86,14 +82,13 @@ public abstract class VeclocityPIDFShooterTest extends LinearOpMode {
             return;
         }
 
+        ElapsedTime warmupTimer = new ElapsedTime();
+        double firstReadyMs = -1;
         try {
-            warmUpShooter(hubs, activeShooter);
-
             while (opModeIsActive()) {
                 hubs.forEach(LynxModule::clearBulkCache);
 
                 intakeOp();
-                shooters.doFlyWheelPID();
 
                 if (gamepad1.xWasPressed())
                     shooters.setShootingLocation(ShootingZone.FAR_FAR);
@@ -104,6 +99,13 @@ public abstract class VeclocityPIDFShooterTest extends LinearOpMode {
                 else if (gamepad1.aWasPressed())
                     shooters.setShootingLocation(ShootingZone.NEAR);
 
+                shooters.doTwoStageFlyWheelPID(WarmupSequence.TELEOP_TRANSITION_PERCENT);
+                if (firstReadyMs < 0 && activeShooter.getIsFlyWheelReady()) {
+                    firstReadyMs = warmupTimer.milliseconds();
+                }
+                if (firstReadyMs >= 0) {
+                    telemetry.addData("First ready from START (ms)", "%.0f", firstReadyMs);
+                }
                 telemetry.addData("Active shooter", activeShooterName);
                 telemetry.addData("Shooter location", activeShooter.getShooterPosition());
                 telemetry.addData("Feed mode", selectedFeedMode);
@@ -172,27 +174,6 @@ public abstract class VeclocityPIDFShooterTest extends LinearOpMode {
         } else if (gamepad1.leftBumperWasReleased()) {
             shootAutoCompleteMode = ShootAutoCompleteState.COMPLETED;
             triggers.close();
-        }
-    }
-
-    private void warmUpShooter(List<LynxModule> hubs, VelocityPIDFShooter activeShooter) {
-        ElapsedTime warmupTimer = new ElapsedTime();
-        while (opModeIsActive() && warmupTimer.milliseconds() < WARMUP_TIMEOUT_MS) {
-            hubs.forEach(LynxModule::clearBulkCache);
-            shooters.doFlyWheelPID();
-
-            if (activeShooter.getIsFlyWheelReady()) {
-                telemetry.addData("Shooter warm-up", "Ready in %.0f ms", warmupTimer.milliseconds());
-                telemetry.update();
-                return;
-            }
-
-            sleep(WARMUP_SAMPLE_INTERVAL_MS);
-        }
-
-        if (opModeIsActive()) {
-            telemetry.addData("Shooter warm-up", "Still settling after %.0f ms", warmupTimer.milliseconds());
-            telemetry.update();
         }
     }
 }

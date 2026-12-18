@@ -8,6 +8,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Intake;
+import org.firstinspires.ftc.teamcode.biobuzz.subsystems.ShootingZone;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Turret;
 
 @Autonomous(name = "BioBuzz Auto RED AUDIENCE", group = "BioBuzz")
@@ -20,7 +21,7 @@ public class AutoRedAudience extends BioBuzzAutoBase{
             BioBuzzDashboard.RED_GARDEN_POSE.getY(DistanceUnit.INCH),
             BioBuzzDashboard.RED_GARDEN_POSE.getHeading(AngleUnit.RADIANS));
 
-    private final Pose shootingPose = new Pose(54, 17, Math.toRadians(180));
+    private final Pose shootingPose = new Pose(55, 16, Math.toRadians(180));//54, 17
     private final Pose shootingAudienceGardenControlPose = new Pose(41, 9, Math.toRadians(180));
 
     private final Pose fieldCrossingPose = new Pose(26, 40, Math.toRadians(90));
@@ -169,7 +170,8 @@ public class AutoRedAudience extends BioBuzzAutoBase{
                 break;
 
             case 300:
-                if (pathTimer.getElapsedTime() > 200) {//stabilize
+                if (shooters.isPollenFlyWheelReady() ||
+                        pathTimer.getElapsedTime() > 2000) {//stabilize
                     intake.setIntakeMode(Intake.IntakeMode.FEED);
                     triggers.open();
                     pathTimer.resetTimer();

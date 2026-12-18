@@ -14,6 +14,7 @@ import org.firstinspires.ftc.teamcode.biobuzz.subsystems.ShootingZone;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.TriggerGroup;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Turret;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.VelocityPIDFShooterGroup;
+import org.firstinspires.ftc.teamcode.biobuzz.subsystems.WarmupSequence;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Wedge;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
@@ -36,6 +37,7 @@ public abstract class BioBuzzAutoBase extends LinearOpMode {
     private final double turretServoPosition;
 
     private boolean shooterRunning;
+    private boolean twoStageWarmup;
 
     public static int AUTO_WARMUP_WAIT_TIME_MS = 3500;
     public static int AUTO_SHOOT_WAIT_TIME_MS = 1000;
@@ -84,21 +86,32 @@ public abstract class BioBuzzAutoBase extends LinearOpMode {
             return;
         }
 
-        onAutoStart();
+        try {
+            onAutoStart();
 
-        pathTimer.resetTimer();
-        setPathState(0);
+            pathTimer.resetTimer();
+            setPathState(0);
 
-        while (!isStopRequested() && opModeIsActive()) {
-            hubs.forEach(LynxModule::clearBulkCache);
-            follower.update();
-            autonomousPathUpdate();
+            while (!isStopRequested() && opModeIsActive()) {
+                hubs.forEach(LynxModule::clearBulkCache);
+                follower.update();
 
-            if (shooterRunning) {
-                shooters.doFlyWheelPID();
+                // Sample this loop's velocity before a path state decides whether to feed.
+                if (shooterRunning) {
+                    if (twoStageWarmup) {
+                        shooters.doTwoStageFlyWheelPID(WarmupSequence.AUTO_TRANSITION_PERCENT);
+                    } else {
+                        shooters.doFlyWheelPID();
+                    }
+                }
+
+                autonomousPathUpdate();
+                saveAndDisplayPose();
             }
-
-            saveAndDisplayPose();
+        } finally {
+            if (shooterRunning) {
+                stopShooter();
+            }
         }
     }
 
@@ -107,6 +120,7 @@ public abstract class BioBuzzAutoBase extends LinearOpMode {
     }
 
     protected final void startShooter(double power) {
+        twoStageWarmup = false;
         shooters.setPower(power);
         shooterRunning = true;
     }
@@ -117,7 +131,8 @@ public abstract class BioBuzzAutoBase extends LinearOpMode {
     }
 
     protected final void warmUpShooter() {
-        // The active loop commands the selected preset and samples fresh encoder data.
+        // Begin on the first active loop with fresh encoder readings.
+        twoStageWarmup = true;
         shooterRunning = true;
     }
 

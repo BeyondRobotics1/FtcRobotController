@@ -15,14 +15,14 @@ public class VelocityPIDFShooterGroup {
                 hardwareMap,
                 linearOpMode,
                 "pollenFlywheel",
-                Shooter.kTargetSpeedFarFarPollen,
-                Shooter.kTargetSpeedFarPollen,
-                Shooter.kTargetSpeedMediumPollen,
-                Shooter.kTargetSpeedNearPollen,
-                Shooter.kTargetSpeedStandByPollen,
-                Shooter.kTargetSpeedAutoAtFlower);
+                VelocityPIDFShooter.POLLEN_TARGET_SPEED_FAR_FAR,
+                VelocityPIDFShooter.POLLEN_TARGET_SPEED_FAR,
+                VelocityPIDFShooter.POLLEN_TARGET_SPEED_MEDIUM,
+                VelocityPIDFShooter.POLLEN_TARGET_SPEED_NEAR,
+                VelocityPIDFShooter.POLLEN_TARGET_SPEED_STANDBY,
+                VelocityPIDFShooter.TARGET_SPEED_AUTO_AT_FLOWER);
 
-        pollenShooter.setPIDParameters(5, 5, 5, 17);
+        //pollenShooter.setPIDParameters(5, 5, 5, 17);
         //pollenShooter.setPIDParameters(10, 3, 0, 10);
 
         // Enable when the nectar flywheel is installed and configured.
@@ -30,12 +30,12 @@ public class VelocityPIDFShooterGroup {
                 hardwareMap,
                 linearOpMode,
                 "nectarFlywheel",
-                Shooter.kTargetSpeedFarFarNectar,
-                Shooter.kTargetSpeedFarNectar,
-                Shooter.kTargetSpeedMediumNectar,
-                Shooter.kTargetSpeedNearNectar,
-                Shooter.kTargetSpeedStandByNectar,
-                Shooter.kTargetSpeedStandByNectar);
+                VelocityPIDFShooter.NECTAR_TARGET_SPEED_FAR_FAR,
+                VelocityPIDFShooter.NECTAR_TARGET_SPEED_FAR,
+                VelocityPIDFShooter.NECTAR_TARGET_SPEED_MEDIUM,
+                VelocityPIDFShooter.NECTAR_TARGET_SPEED_NEAR,
+                VelocityPIDFShooter.NECTAR_TARGET_SPEED_STANDBY,
+                VelocityPIDFShooter.NECTAR_TARGET_SPEED_STANDBY);
 
         //by default, shooters are enabled
         pollenShooterEnabled = true;
@@ -49,6 +49,16 @@ public class VelocityPIDFShooterGroup {
 
         if (nectarShooterEnabled) {
             nectarShooter.doFlyWheelPID();
+        }
+    }
+
+    /** Advance both enabled controllers on the same bulk-cache cycle. */
+    public void doTwoStageFlyWheelPID(double transitionPercent) {
+        if (pollenShooterEnabled) {
+            pollenShooter.doTwoStageFlyWheelPID(transitionPercent);
+        }
+        if (nectarShooterEnabled) {
+            nectarShooter.doTwoStageFlyWheelPID(transitionPercent);
         }
     }
 
@@ -71,6 +81,9 @@ public class VelocityPIDFShooterGroup {
     //enable disable pollen shooter
     public void enablePollenShooter(boolean tf)
     {
+        if (pollenShooterEnabled && !tf) {
+            pollenShooter.stop();
+        }
         pollenShooterEnabled = tf;
     }
 
@@ -86,6 +99,9 @@ public class VelocityPIDFShooterGroup {
     //enable disable nectar shooter
     public void enableNectarShooter(boolean tf)
     {
+        if (nectarShooterEnabled && !tf) {
+            nectarShooter.stop();
+        }
         nectarShooterEnabled = tf;
     }
 
