@@ -142,7 +142,7 @@ public abstract class BioBuzzAutoBase extends LinearOpMode {
         //for auto we only pollen shooter only
         //nectar shooter should be disabled to save battery
         shooters.enableNectarShooter(false);
-        shooters.setShootingLocation(ShootingZone.MEDIUM);
+        shooters.setShootingLocation(ShootingZone.AUTO);
 
         telemetry.addLine("Initializing intake");
         intake = new Intake(hardwareMap, this);

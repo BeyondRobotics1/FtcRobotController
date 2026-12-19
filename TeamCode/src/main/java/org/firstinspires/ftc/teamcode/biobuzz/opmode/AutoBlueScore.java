@@ -10,7 +10,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Turret;
 
-@Autonomous(name = "BioBuzz Auto BLUE SCORE", group = "BioBuzz")
+@Autonomous(name = "BioBuzz Auto BLUE SCORE", group = "BioBuzz - A")
 public class AutoBlueScore extends BioBuzzAutoBase {
     private final Pose startPose = new Pose(BioBuzzDashboard.BLUE_SCORE_AUTO_START_POSE.getX(DistanceUnit.INCH),
             BioBuzzDashboard.BLUE_SCORE_AUTO_START_POSE.getY(DistanceUnit.INCH),
@@ -168,7 +168,8 @@ public class AutoBlueScore extends BioBuzzAutoBase {
                 break;
 
             case 300:
-                if (pathTimer.getElapsedTime() > 200) {//stabilize
+                if (shooters.isPollenFlyWheelReady() ||
+                        pathTimer.getElapsedTime() > 2800) {//stabilize
                     intake.setIntakeMode(Intake.IntakeMode.FEED);
                     triggers.open();
                     pathTimer.resetTimer();

@@ -26,16 +26,16 @@ public class VelocityPIDFShooter {
     public static final double POLLEN_TARGET_SPEED_FAR_FAR = 0.55;
     public static final double POLLEN_TARGET_SPEED_FAR = 0.535;
     public static final double POLLEN_TARGET_SPEED_MEDIUM = 0.52;
-    public static final double POLLEN_TARGET_SPEED_NEAR = 0.5;
+    public static final double POLLEN_TARGET_SPEED_NEAR = 0.51;
     public static final double POLLEN_TARGET_SPEED_STANDBY = POLLEN_TARGET_SPEED_NEAR;
 
     public static final double NECTAR_TARGET_SPEED_FAR_FAR = 0.56;
     public static final double NECTAR_TARGET_SPEED_FAR = 0.54;
     public static final double NECTAR_TARGET_SPEED_MEDIUM = 0.53;
     public static final double NECTAR_TARGET_SPEED_NEAR = 0.52;
-    public static final double NECTAR_TARGET_SPEED_STANDBY = 0.45;
+    public static final double NECTAR_TARGET_SPEED_STANDBY = 0.1;
 
-    public static final double TARGET_SPEED_AUTO_AT_FLOWER = 0.52;
+    public static final double TARGET_SPEED_AUTO = 0.53;
 
     public static final double DEFAULT_READY_TOLERANCE_TICKS_PER_SECOND = 40.0;
     public static final double DEFAULT_READY_MAX_SPREAD_TICKS_PER_SECOND = 30.0;

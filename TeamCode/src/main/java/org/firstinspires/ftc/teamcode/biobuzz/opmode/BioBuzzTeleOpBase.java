@@ -262,28 +262,40 @@ public abstract class BioBuzzTeleOpBase extends LinearOpMode {
         }
         if (gamepad2.dpadDownWasPressed()) {
             enableAutoShootingSpeed = false;
+            shooters.setPollenShootingLocation(ShootingZone.MEDIUM);
+        }
+
+        if(gamepad2.b)
             shooters.setNectarShootingLocation(ShootingZone.MEDIUM);
-        }
+        else
+            shooters.setNectarShootingLocation(ShootingZone.NOT_IN_SHOOTING_RANGE);
 
-        // Select both targets before each flywheel evaluates its own handoff.
-        if (!enableAutoShootingSpeed || gamePieceCount > 0) {
 
-            if(!isNectarDetected)
-                shooters.setNectarShootingLocation(ShootingZone.NOT_IN_SHOOTING_RANGE);
-            else
-                shooters.setNectarShootingLocation(turret.getNectarTurretZone());
+//        // Select both targets before each flywheel evaluates its own handoff.
+//        if (enableAutoShootingSpeed && gamePieceCount > 0) {
+//
+//            if(!isNectarDetected)
+//                shooters.setNectarShootingLocation(ShootingZone.NOT_IN_SHOOTING_RANGE);
+//            else
+//                shooters.setNectarShootingLocation(turret.getNectarTurretZone());
+//
+//            shooters.setPollenShootingLocation(turret.getPollenTurretZone());
+//        }
+//        else
+//        {
+//            shooters.setShootingLocation(ShootingZone.MEDIUM);
+//        }
 
-            shooters.setPollenShootingLocation(turret.getPollenTurretZone());
-        }
 
         if (isShooterOn) {
-            shooters.doTwoStageFlyWheelPID(WarmupSequence.TELEOP_TRANSITION_PERCENT);
+            shooters.doFlyWheelPID();
+            //shooters.doTwoStageFlyWheelPID(WarmupSequence.TELEOP_TRANSITION_PERCENT);
         } else {
             shooters.stop();
         }
     }
     private void wedgeOp(){
-        if(gamepad1.a){
+        if(Math.abs(gamepad1.left_trigger) > 0.5){
             wedge.down();
         } else {
             wedge.up();

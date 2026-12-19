@@ -20,7 +20,7 @@ public class VelocityPIDFShooterGroup {
                 VelocityPIDFShooter.POLLEN_TARGET_SPEED_MEDIUM,
                 VelocityPIDFShooter.POLLEN_TARGET_SPEED_NEAR,
                 VelocityPIDFShooter.POLLEN_TARGET_SPEED_STANDBY,
-                VelocityPIDFShooter.TARGET_SPEED_AUTO_AT_FLOWER);
+                VelocityPIDFShooter.TARGET_SPEED_AUTO);
 
         //pollenShooter.setPIDParameters(5, 5, 5, 17);
         //pollenShooter.setPIDParameters(10, 3, 0, 10);

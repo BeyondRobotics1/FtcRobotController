@@ -10,7 +10,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Turret;
 
-@Autonomous(name = "BioBuzz Auto BLUE AUDIENCE", group = "BioBuzz")
+@Autonomous(name = "BioBuzz Auto BLUE AUDIENCE", group = "BioBuzz - B")
 public class AutoBlueAudience extends BioBuzzAutoBase {
     private final Pose startPose = new Pose(BioBuzzDashboard.BLUE_AUDIENCE_AUTO_START_POSE.getX(DistanceUnit.INCH),
             BioBuzzDashboard.BLUE_AUDIENCE_AUTO_START_POSE.getY(DistanceUnit.INCH),

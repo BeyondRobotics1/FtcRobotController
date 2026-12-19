@@ -8,9 +8,10 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Intake;
+import org.firstinspires.ftc.teamcode.biobuzz.subsystems.ShootingZone;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Turret;
 
-@Autonomous(name = "BioBuzz Auto RED AUDIENCE SOLO", group = "BioBuzz")
+@Autonomous(name = "BioBuzz Auto RED AUDIENCE SOLO", group = "BioBuzz - A")
 public class AutoRedAudienceSolo extends BioBuzzAutoBase {
     private final Pose startPose = new Pose(BioBuzzDashboard.RED_AUDIENCE_AUTO_START_POSE.getX(DistanceUnit.INCH),
             BioBuzzDashboard.RED_AUDIENCE_AUTO_START_POSE.getY(DistanceUnit.INCH),
@@ -19,7 +20,7 @@ public class AutoRedAudienceSolo extends BioBuzzAutoBase {
             BioBuzzDashboard.RED_GARDEN_POSE.getY(DistanceUnit.INCH),
             BioBuzzDashboard.RED_GARDEN_POSE.getHeading(AngleUnit.RADIANS));
 
-    private final Pose shootingPoseAudience = new Pose(54, 17, Math.toRadians(180));
+    private final Pose shootingPoseAudience = new Pose(55, 16, Math.toRadians(180));
     private final Pose shootingAudienceGardenControlPose = new Pose(41, 9, Math.toRadians(180));
 
     private final double shootingServoPositionFlower = 0.05;
@@ -33,6 +34,7 @@ public class AutoRedAudienceSolo extends BioBuzzAutoBase {
     private final Pose flowerPreparePoseScore = new Pose(47, 117, Math.toRadians(90));
     private final Pose flowerPoseScore = new Pose(47, 127.5, Math.toRadians(90));
 
+    private final Pose parkControlPose = new Pose(32, 104, Math.toRadians(45));
 
     private final Pose parkPose = new Pose(BioBuzzDashboard.RED_AUDIENCE_AUTO_PARK_POSE.getX(DistanceUnit.INCH),
             BioBuzzDashboard.RED_AUDIENCE_AUTO_PARK_POSE.getY(DistanceUnit.INCH),
@@ -157,6 +159,7 @@ public class AutoRedAudienceSolo extends BioBuzzAutoBase {
             case 103: //shoot
                 if (pathTimer.getElapsedTime() > AUTO_SHOOT_WAIT_TIME_MS) {
 
+                    shooters.setShootingLocation(ShootingZone.NEAR);
                     intake.setIntakeMode(Intake.IntakeMode.OUT);
                     triggers.close();
                     follower.followPath(shootingAudienceToFlowerPrepareAudience, true);
@@ -475,10 +478,10 @@ public class AutoRedAudienceSolo extends BioBuzzAutoBase {
 
 
         flowerPrepareScoreToPark = follower.pathBuilder()
-                .addPath(new BezierLine(flowerPreparePoseScore, fieldCrossingPoseScore))
-                .setLinearHeadingInterpolation(flowerPreparePoseScore.getHeading(), fieldCrossingPoseScore.getHeading())
-                .addPath(new BezierLine(fieldCrossingPoseScore, parkPose))
-                .setLinearHeadingInterpolation(fieldCrossingPoseScore.getHeading(), parkPose.getHeading())
+                .addPath(new BezierLine(flowerPreparePoseScore, parkControlPose))
+                .setLinearHeadingInterpolation(flowerPreparePoseScore.getHeading(), parkControlPose.getHeading())
+                .addPath(new BezierLine(parkControlPose, parkPose))
+                .setLinearHeadingInterpolation(parkControlPose.getHeading(), parkPose.getHeading())
                 .build();
     }
 }

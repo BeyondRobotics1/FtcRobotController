@@ -49,7 +49,7 @@ public class ShooterWarmupTest extends LinearOpMode {
         // Supply the comparison telemetry here instead of duplicating the shooter's readout.
         VelocityPIDFShooterGroup shooters = new VelocityPIDFShooterGroup(hardwareMap, null);
         shooters.enableNectarShooter(false);
-        shooters.setShootingLocation(ShootingZone.MEDIUM);
+        shooters.setShootingLocation(ShootingZone.AUTO);
         VelocityPIDFShooter pollen = shooters.getPollenShooter();
         PIDFCoefficients originalGains = pollen.getPIDParameters();
         PIDFCoefficients appliedGains = originalGains;

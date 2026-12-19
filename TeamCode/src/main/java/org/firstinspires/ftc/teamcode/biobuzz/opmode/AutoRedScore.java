@@ -10,7 +10,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Turret;
 
-@Autonomous(name = "BioBuzz Auto RED SCORE", group = "BioBuzz")
+@Autonomous(name = "BioBuzz Auto RED SCORE", group = "BioBuzz - B")
 public class AutoRedScore extends BioBuzzAutoBase {
     private final Pose startPose = new Pose(BioBuzzDashboard.RED_SCORE_AUTO_START_POSE.getX(DistanceUnit.INCH),
             BioBuzzDashboard.RED_SCORE_AUTO_START_POSE.getY(DistanceUnit.INCH),

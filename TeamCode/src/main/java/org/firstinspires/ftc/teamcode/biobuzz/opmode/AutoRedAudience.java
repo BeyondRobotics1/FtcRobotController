@@ -11,7 +11,7 @@ import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.ShootingZone;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Turret;
 
-@Autonomous(name = "BioBuzz Auto RED AUDIENCE", group = "BioBuzz")
+@Autonomous(name = "BioBuzz Auto RED AUDIENCE", group = "BioBuzz - A")
 public class AutoRedAudience extends BioBuzzAutoBase{
     private final Pose startPose = new Pose(BioBuzzDashboard.RED_AUDIENCE_AUTO_START_POSE.getX(DistanceUnit.INCH),
             BioBuzzDashboard.RED_AUDIENCE_AUTO_START_POSE.getY(DistanceUnit.INCH),
@@ -171,7 +171,7 @@ public class AutoRedAudience extends BioBuzzAutoBase{
 
             case 300:
                 if (shooters.isPollenFlyWheelReady() ||
-                        pathTimer.getElapsedTime() > 2000) {//stabilize
+                        pathTimer.getElapsedTime() > 2800) {//stabilize
                     intake.setIntakeMode(Intake.IntakeMode.FEED);
                     triggers.open();
                     pathTimer.resetTimer();

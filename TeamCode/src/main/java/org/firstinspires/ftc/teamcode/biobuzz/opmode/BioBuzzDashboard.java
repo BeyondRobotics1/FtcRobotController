@@ -22,15 +22,15 @@ public class BioBuzzDashboard {
     public static final Pose2D RED_SCORE_AUTO_START_POSE = new Pose2D(DistanceUnit.INCH, 63.25, FIELD_SIZE_INCHES - 6.8, AngleUnit.DEGREES, -90);
 
     public static final Pose2D BLUE_AUDIENCE_AUTO_START_POSE = new Pose2D(DistanceUnit.INCH, 63.25, FIELD_SIZE_INCHES - 6.8, AngleUnit.DEGREES, -90);
-    public static final Pose2D BLUE_GARDEN_POSE = new Pose2D(DistanceUnit.INCH, 11, 7.5, AngleUnit.DEGREES, 180);
+    public static final Pose2D BLUE_GARDEN_POSE = new Pose2D(DistanceUnit.INCH, 11.5, 7.5, AngleUnit.DEGREES, 180);
     public static final Pose2D BLUE_SCORE_AUTO_START_POSE = new Pose2D(DistanceUnit.INCH, 63.875, 7, AngleUnit.DEGREES, 180);
 
     //auto park poses
-    public static final Pose2D RED_AUDIENCE_AUTO_PARK_POSE = new Pose2D(DistanceUnit.INCH, 15, 95, AngleUnit.DEGREES, 0);
+    public static final Pose2D RED_AUDIENCE_AUTO_PARK_POSE = new Pose2D(DistanceUnit.INCH, 16, 95, AngleUnit.DEGREES, 0);
     public static final Pose2D RED_SCORE_AUTO_PARK_POSE = new Pose2D(DistanceUnit.INCH, 15, FIELD_SIZE_INCHES - 22, AngleUnit.DEGREES, 0);
 
     public static final Pose2D BLUE_AUDIENCE_AUTO_PARK_POSE = new Pose2D(DistanceUnit.INCH, 15, FIELD_SIZE_INCHES - 22, AngleUnit.DEGREES, 0);
-    public static final Pose2D BLUE_SCORE_AUTO_PARK_POSE = new Pose2D(DistanceUnit.INCH, 15, 95, AngleUnit.DEGREES, 90);
+    public static final Pose2D BLUE_SCORE_AUTO_PARK_POSE = new Pose2D(DistanceUnit.INCH, 16, 95, AngleUnit.DEGREES, 0);
 
     //shooting target poses
     public static final Pose2D RED_AUDIENCE_TARGET_POSE = new Pose2D(DistanceUnit.INCH, 57.5, 55.5, AngleUnit.DEGREES, 0);
