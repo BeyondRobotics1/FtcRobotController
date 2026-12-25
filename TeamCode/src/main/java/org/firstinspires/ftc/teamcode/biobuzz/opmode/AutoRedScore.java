@@ -64,8 +64,7 @@ public class AutoRedScore extends BioBuzzAutoBase {
             case 2:
                 if(pathTimer.getElapsedTime() > AUTO_RED_SCORE_SIDE_WAIT_TIME_MS) //wait for audience side done
                 {
-                    intake.setIntakeMode(Intake.IntakeMode.FEED);
-                    triggers.open();
+                    startFeed();
 
                     pathTimer.resetTimer();
 
@@ -75,8 +74,7 @@ public class AutoRedScore extends BioBuzzAutoBase {
             case 3:
                 if (pathTimer.getElapsedTime() > AUTO_SHOOT_WAIT_TIME_MS) { //shoot
 
-                    intake.setIntakeMode(Intake.IntakeMode.IDLE);
-                    triggers.close();
+                    endFeed(Intake.IntakeMode.IDLE);
 
                     turret.setServoPosition(0.04, 0.04);
 
@@ -108,8 +106,7 @@ public class AutoRedScore extends BioBuzzAutoBase {
             case 6:
                 if (pathTimer.getElapsedTime() > 500) //shoot
                 {
-                    intake.setIntakeMode(Intake.IntakeMode.FEED);
-                    triggers.open();
+                    startFeed();
 
                     pathTimer.resetTimer();
 
@@ -129,8 +126,7 @@ public class AutoRedScore extends BioBuzzAutoBase {
                 {
                     wedge.up();
                     turret.resetTurretHeading();
-                    intake.setIntakeMode(Intake.IntakeMode.IDLE);
-                    triggers.close();
+                    endFeed(Intake.IntakeMode.IDLE);
                     stopShooter();
 
                     follower.followPath(flowerPrepareToPark, true); //move to flow setup

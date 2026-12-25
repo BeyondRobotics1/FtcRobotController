@@ -28,7 +28,7 @@ public class FlyWheelPIDController  extends LinearOpMode {
     public static double kD = 0;
     public static double kF = 0.9;
 
-    public static double targetSpeed = 0.53;
+    public static double targetSpeed = 0.52;
     public static double targetVelocity;
 
     //COUNTS_PER_MOTOR_REV    = 28.0;

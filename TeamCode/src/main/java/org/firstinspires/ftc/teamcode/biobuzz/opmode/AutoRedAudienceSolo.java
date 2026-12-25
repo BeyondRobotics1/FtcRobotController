@@ -99,8 +99,7 @@ public class AutoRedAudienceSolo extends BioBuzzAutoBase {
                 if (shooters.isPollenFlyWheelReady() ||
                         pathTimer.getElapsedTime() >= AUTO_WARMUP_WAIT_TIME_MS) { //wait to have consistent speed
 
-                    intake.setIntakeMode(Intake.IntakeMode.FEED);
-                    triggers.open();
+                    startFeed();
                     pathTimer.resetTimer();
 
                     setPathState(3);
@@ -110,8 +109,7 @@ public class AutoRedAudienceSolo extends BioBuzzAutoBase {
             case 3:
                 if (pathTimer.getElapsedTime() > AUTO_SHOOT_WAIT_TIME_MS) //wait for 1 second to complete shooting
                 {
-                    intake.setIntakeMode(Intake.IntakeMode.IN);
-                    triggers.close();
+                    endFeed(Intake.IntakeMode.IN);
 
                     follower.followPath(shootingAudienceToGarden, true); //grab garden
 
@@ -151,8 +149,7 @@ public class AutoRedAudienceSolo extends BioBuzzAutoBase {
                 }
                 break;
             case 102:
-                intake.setIntakeMode(Intake.IntakeMode.FEED);
-                triggers.open();
+                startFeed();
                 pathTimer.resetTimer();
                 setPathState(103);
                 break;
@@ -160,8 +157,7 @@ public class AutoRedAudienceSolo extends BioBuzzAutoBase {
                 if (pathTimer.getElapsedTime() > AUTO_SHOOT_WAIT_TIME_MS) {
 
                     shooters.setShootingLocation(ShootingZone.NEAR);
-                    intake.setIntakeMode(Intake.IntakeMode.OUT);
-                    triggers.close();
+                    endFeed(Intake.IntakeMode.OUT);
                     follower.followPath(shootingAudienceToFlowerPrepareAudience, true);
 
                     setPathState(104);
@@ -209,8 +205,7 @@ public class AutoRedAudienceSolo extends BioBuzzAutoBase {
 
             case 111:
                 if (!follower.isBusy()) { //shoot
-                    intake.setIntakeMode(Intake.IntakeMode.FEED);
-                    triggers.open();
+                    startFeed();
                     pathTimer.resetTimer();
                     setPathState(112);
                 }
@@ -218,8 +213,7 @@ public class AutoRedAudienceSolo extends BioBuzzAutoBase {
             case 112:
                 if (pathTimer.getElapsedTime() > AUTO_SHOOT_WAIT_TIME_MS) {
 
-                    intake.setIntakeMode(Intake.IntakeMode.IDLE);
-                    triggers.close();
+                    endFeed(Intake.IntakeMode.IDLE);
 
                     follower.followPath(shootingScoreToFlowerPrepareScore, true);
 
@@ -253,8 +247,7 @@ public class AutoRedAudienceSolo extends BioBuzzAutoBase {
             case 121: //pickup pollens, then shoot
                 if(pathTimer.getElapsedTime() > AUTO_FLOWER_WAIT_TIME_MS) {
 
-                    intake.setIntakeMode(Intake.IntakeMode.FEED);
-                    triggers.open();
+                    startFeed();
 
                     pathTimer.resetTimer();
                     setPathState(122);
@@ -270,8 +263,7 @@ public class AutoRedAudienceSolo extends BioBuzzAutoBase {
                 if(!follower.isBusy()) {
                     wedge.up();
 
-                    intake.setIntakeMode(Intake.IntakeMode.IDLE);
-                    triggers.close();
+                    endFeed(Intake.IntakeMode.IDLE);
                     stopShooter();
                     turret.resetTurretHeading();
 
@@ -307,8 +299,7 @@ public class AutoRedAudienceSolo extends BioBuzzAutoBase {
                 }
                 break;
             case 202:
-                intake.setIntakeMode(Intake.IntakeMode.FEED);
-                triggers.open();
+                startFeed();
                 pathTimer.resetTimer();
                 setPathState(203);
                 break;
@@ -316,8 +307,7 @@ public class AutoRedAudienceSolo extends BioBuzzAutoBase {
             case 203: //shoot
                 if (pathTimer.getElapsedTime() > AUTO_SHOOT_WAIT_TIME_MS) {
 
-                    intake.setIntakeMode(Intake.IntakeMode.IDLE);
-                    triggers.close();
+                    endFeed(Intake.IntakeMode.IDLE);
 
                     turret.setServoPosition(shootingServoPositionFlower,shootingServoPositionFlower);
 
@@ -357,8 +347,7 @@ public class AutoRedAudienceSolo extends BioBuzzAutoBase {
             case 221:
                 if(pathTimer.getElapsedTime() > AUTO_FLOWER_WAIT_TIME_MS) {
 
-                    intake.setIntakeMode(Intake.IntakeMode.FEED);
-                    triggers.open();
+                    startFeed();
 
                     setPathState(222);
                 }
@@ -373,8 +362,7 @@ public class AutoRedAudienceSolo extends BioBuzzAutoBase {
                 if(!follower.isBusy()) {
                     wedge.up();
 
-                    intake.setIntakeMode(Intake.IntakeMode.IDLE);
-                    triggers.close();
+                    endFeed(Intake.IntakeMode.IDLE);
                     stopShooter();
                     turret.resetTurretHeading();
 

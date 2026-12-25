@@ -40,6 +40,12 @@ public class Intake {
         transferMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
     }
 
+    /** Select power control while stopped, before collection or shooting starts. */
+    public void usePowerControl() {
+        intakeMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        transferMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+    }
+
     /**
      * Set the spinner to intake or outtake mode
      *      intakeMotor:    negative power - intake
@@ -76,7 +82,7 @@ public class Intake {
             transferMotor.setPower(-0.5);//-0.4
         }
         else if (intakeMode == org.firstinspires.ftc.teamcode.biobuzz.subsystems.Intake.IntakeMode.FEED) {
-            intake(65);//0.75
+            intake(0.65);//0.75
         }
         else if (intakeMode == org.firstinspires.ftc.teamcode.biobuzz.subsystems.Intake.IntakeMode.SLOW_FEED)
         {

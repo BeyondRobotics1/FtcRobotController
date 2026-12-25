@@ -6,11 +6,11 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.biobuzz.opmode.ShootAutoCompleteState;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.BeamBreakers;
+import org.firstinspires.ftc.teamcode.biobuzz.subsystems.FlywheelShooter;
+import org.firstinspires.ftc.teamcode.biobuzz.subsystems.FlywheelShooterGroup;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.ShootingZone;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.TriggerGroup;
-import org.firstinspires.ftc.teamcode.biobuzz.subsystems.VelocityPIDFShooter;
-import org.firstinspires.ftc.teamcode.biobuzz.subsystems.VelocityPIDFShooterGroup;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.WarmupSequence;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Wedge;
 
@@ -20,7 +20,7 @@ import java.util.List;
 public abstract class VeclocityPIDFShooterTest extends LinearOpMode {
     private final boolean testNectar;
     private Intake intake;
-    private VelocityPIDFShooterGroup shooters;
+    private FlywheelShooterGroup<?> shooters;
     private TriggerGroup triggers;
     protected Wedge wedge;
     BeamBreakers beamBreaker;
@@ -36,12 +36,13 @@ public abstract class VeclocityPIDFShooterTest extends LinearOpMode {
     @Override
     public void runOpMode() throws InterruptedException {
         selectedFeedMode = Intake.IntakeMode.FEED;
-        shooters = new VelocityPIDFShooterGroup(hardwareMap, this);
+        shooters = FlywheelShooterGroup.create(hardwareMap, this);
         shooters.enablePollenShooter(!testNectar);
         shooters.enableNectarShooter(testNectar);
-        VelocityPIDFShooter activeShooter = testNectar
+        FlywheelShooter activeShooter = testNectar
                 ? shooters.getNectarShooter() : shooters.getPollenShooter();
-        String activeShooterName = testNectar ? "Nectar" : "Pollen";
+        String activeShooterName = (testNectar ? "Nectar" : "Pollen")
+                + " (" + activeShooter.getClass().getSimpleName() + ")";
 
         telemetry.addLine("Initializing intake");
         intake = new Intake(hardwareMap, this);

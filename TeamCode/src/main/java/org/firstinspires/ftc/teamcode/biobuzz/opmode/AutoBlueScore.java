@@ -74,8 +74,7 @@ public class AutoBlueScore extends BioBuzzAutoBase {
                 if (shooters.isPollenFlyWheelReady() ||
                         pathTimer.getElapsedTime() >= AUTO_WARMUP_WAIT_TIME_MS) { //wait to have consistent speed
 
-                    intake.setIntakeMode(Intake.IntakeMode.FEED);
-                    triggers.open();
+                    startFeed();
                     pathTimer.resetTimer();
 
                     setPathState(3);
@@ -85,8 +84,7 @@ public class AutoBlueScore extends BioBuzzAutoBase {
             case 3:
                 if (pathTimer.getElapsedTime() > AUTO_SHOOT_WAIT_TIME_MS) //wait to complete shooting
                 {
-                    intake.setIntakeMode(Intake.IntakeMode.IN);
-                    triggers.close();
+                    endFeed(Intake.IntakeMode.IN);
 
                     follower.followPath(shootingAudienceToGarden, true); //grab garden
 
@@ -115,8 +113,7 @@ public class AutoBlueScore extends BioBuzzAutoBase {
             case 102: //wait other side to finish
                 if (pathTimer.getElapsedTime() > AUTO_RED_AUDIENCE_SIDE_WAIT_TIME_MS)
                 {
-                    intake.setIntakeMode(Intake.IntakeMode.FEED);
-                    triggers.open();
+                    startFeed();
                     pathTimer.resetTimer();
                     setPathState(200);
                 }
@@ -124,8 +121,7 @@ public class AutoBlueScore extends BioBuzzAutoBase {
             case 200:
                 if (pathTimer.getElapsedTime() > AUTO_SHOOT_WAIT_TIME_MS) {
                     wedge.down();
-                    intake.setIntakeMode(Intake.IntakeMode.IDLE);
-                    triggers.close();
+                    endFeed(Intake.IntakeMode.IDLE);
                     follower.followPath(shootingToFlowerPrepare, true);
 
                     setPathState(201);
@@ -170,8 +166,7 @@ public class AutoBlueScore extends BioBuzzAutoBase {
             case 300:
                 if (shooters.isPollenFlyWheelReady() ||
                         pathTimer.getElapsedTime() > 2800) {//stabilize
-                    intake.setIntakeMode(Intake.IntakeMode.FEED);
-                    triggers.open();
+                    startFeed();
                     pathTimer.resetTimer();
                     setPathState(301);
                 }
@@ -181,8 +176,7 @@ public class AutoBlueScore extends BioBuzzAutoBase {
                 {
                     wedge.up();
                     turret.resetTurretHeading();
-                    intake.setIntakeMode(Intake.IntakeMode.IDLE);
-                    triggers.close();
+                    endFeed(Intake.IntakeMode.IDLE);
                     stopShooter();
 
                     follower.followPath(shootingToPark, true);

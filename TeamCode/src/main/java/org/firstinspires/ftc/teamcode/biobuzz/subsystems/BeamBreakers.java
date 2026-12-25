@@ -5,8 +5,6 @@ import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
-import java.util.ArrayList;
-
 public class BeamBreakers {
     public static double LED_OFF = 0;
     public static double LED_RED = 0.282;
@@ -19,7 +17,8 @@ public class BeamBreakers {
     public static double LED_INDIGO = 0.666;
     public static double LED_VIOLET = 0.722;
 
-    ArrayList<DigitalChannel> beamBreakers;
+    private final PollenBeams pollenBeams;
+    private int pollenMask;
     DigitalChannel nectarBeamBreaker;
 
     Servo led;
@@ -31,19 +30,8 @@ public class BeamBreakers {
     {
         this.mode = mode;
 
-        beamBreakers = new ArrayList<DigitalChannel>();
-
-        beamBreakers.add(hardwareMap.get(DigitalChannel.class, "laserPollen1"));
-        beamBreakers.add(hardwareMap.get(DigitalChannel.class, "laserPollen2"));
-        beamBreakers.add(hardwareMap.get(DigitalChannel.class, "laserPollen3"));
-        beamBreakers.add(hardwareMap.get(DigitalChannel.class, "laserPollen4"));
+        pollenBeams = new PollenBeams(hardwareMap);
         nectarBeamBreaker = hardwareMap.get(DigitalChannel.class, "laserNectar");
-
-        for(DigitalChannel d : beamBreakers)
-        {
-            if(d != null)
-                d.setMode(DigitalChannel.Mode.INPUT);
-        }
 
         if(nectarBeamBreaker != null)
             nectarBeamBreaker.setMode(DigitalChannel.Mode.INPUT);
@@ -56,13 +44,8 @@ public class BeamBreakers {
     //detect how many pollens/nectars in robot
     public int detect()
     {
-        int count = 0;
-
-        for(DigitalChannel d : beamBreakers)
-        {
-            if(d != null && d.getState())
-                count++;
-        }
+        pollenMask = pollenBeams.readMask();
+        int count = Integer.bitCount(pollenMask);
 
         if(nectarBeamBreaker != null && nectarBeamBreaker.getState())
         {
@@ -96,6 +79,10 @@ public class BeamBreakers {
             led.setPosition(LED_OFF);
 
         return count;
+    }
+
+    public int getPollenMask() {
+        return pollenMask;
     }
 
     public boolean isNectarDetected()

@@ -10,13 +10,14 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.BeamBreakers;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.DriveTrain;
+import org.firstinspires.ftc.teamcode.biobuzz.subsystems.FlywheelShooterGroup;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Intake;
+import org.firstinspires.ftc.teamcode.biobuzz.subsystems.PollenFeed;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.PowerManager;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.TriggerGroup;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.ShootingZone;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Turret;
-import org.firstinspires.ftc.teamcode.biobuzz.subsystems.VelocityPIDFShooterGroup;
-import org.firstinspires.ftc.teamcode.biobuzz.subsystems.WarmupSequence;
+import org.firstinspires.ftc.teamcode.biobuzz.subsystems.VelocityPIDFShooter;
 import org.firstinspires.ftc.teamcode.biobuzz.subsystems.Wedge;
 
 import java.util.List;
@@ -35,7 +36,8 @@ public abstract class BioBuzzTeleOpBase extends LinearOpMode {
 
     private DriveTrain driveTrain;
     private Intake intake;
-    private VelocityPIDFShooterGroup shooters;
+    private PollenFeed feed;
+    private FlywheelShooterGroup<?> shooters;
     private TriggerGroup triggers;
     private Turret turret;
     private PowerManager powerManager;
@@ -55,7 +57,6 @@ public abstract class BioBuzzTeleOpBase extends LinearOpMode {
     int gamePieceCount = 0 ;
     boolean isNectarDetected = false;
     private Pose2D robotPose;
-    private ShootAutoCompleteState shootAutoCompleteMode = ShootAutoCompleteState.COMPLETED;
 
     protected abstract int alliance();
 
@@ -108,9 +109,10 @@ public abstract class BioBuzzTeleOpBase extends LinearOpMode {
                         gamepad1.left_stick_x,
                         gamepad1.right_stick_x);
 
-                intakeOp();
+                double pollenOffset = intakeOp();
                 turretOp();
-                shootOp();
+                shootOp(pollenOffset);
+                feed.addTelemetry(telemetry);
                 wedgeOp();
                 doRumble();
 
@@ -119,6 +121,7 @@ public abstract class BioBuzzTeleOpBase extends LinearOpMode {
                 telemetry.update();
             }
         } finally {
+            feed.end();
             shooters.stop();
             intake.setIntakeMode(Intake.IntakeMode.IDLE);
             triggers.close();
@@ -173,6 +176,7 @@ public abstract class BioBuzzTeleOpBase extends LinearOpMode {
     }
 
     private void addAutoEndPoseTelemetry() {
+        feed.addTelemetry(telemetry);
         telemetry.addData("Auto end X (Inch):", robotPose.getX(DistanceUnit.INCH));
         telemetry.addData("Auto end Y (Inch):", robotPose.getY(DistanceUnit.INCH));
         telemetry.addData(
@@ -193,7 +197,7 @@ public abstract class BioBuzzTeleOpBase extends LinearOpMode {
                 + " selected";
     }
 
-    private void intakeOp() {
+    private double intakeOp() {
         if (gamepad1.rightBumperWasPressed()) {
             isIntakeOn = !isIntakeOn;
         }
@@ -201,11 +205,22 @@ public abstract class BioBuzzTeleOpBase extends LinearOpMode {
         gamePieceCount = beamBreaker.detect();
         isNectarDetected = beamBreaker.isNectarDetected();
 
-        if (Math.abs(gamepad1.right_trigger) > 0.5) {
+        boolean reversing = Math.abs(gamepad1.right_trigger) > 0.5;
+        if (gamepad1.left_bumper && isIntakeOn && !reversing) {
+            boolean starting = !feed.isFeeding();
+            double offset = feed.update(System.nanoTime(), beamBreaker.getPollenMask());
+            if (starting) triggers.open();
+            return offset;
+        }
+        if (feed.isFeeding()) {
+            feed.end();
+            triggers.close();
+        }
+        if (reversing) {
             intake.setIntakeMode(Intake.IntakeMode.OUT);
         } else if (!isIntakeOn) {
             intake.setIntakeMode(Intake.IntakeMode.IDLE);
-        } else if (shootAutoCompleteMode == ShootAutoCompleteState.COMPLETED) {
+        } else {
             //intake.setIntakeMode(Intake.IntakeMode.IN);
             if (gamePieceCount > 4) {
                 intake.setIntakeMode(Intake.IntakeMode.ALL_OUT);
@@ -223,17 +238,8 @@ public abstract class BioBuzzTeleOpBase extends LinearOpMode {
             {
                 intake.intake(0.9,0.85);
             }
-        } else {
-            intake.setIntakeMode(Intake.IntakeMode.FEED);
         }
-
-        if (gamepad1.leftBumperWasPressed()) {
-            shootAutoCompleteMode = ShootAutoCompleteState.START;
-            triggers.open();
-        } else if (gamepad1.leftBumperWasReleased()) {
-            shootAutoCompleteMode = ShootAutoCompleteState.COMPLETED;
-            triggers.close();
-        }
+        return 0;
     }
 
     private void turretOp() {
@@ -255,7 +261,7 @@ public abstract class BioBuzzTeleOpBase extends LinearOpMode {
         turret.autoAim(enableAutoAiming);
     }
 
-    private void shootOp() {
+    private void shootOp(double pollenOffset) {
 
         if (gamepad2.dpadUpWasPressed()) {
             enableAutoShootingSpeed = true;
@@ -288,8 +294,7 @@ public abstract class BioBuzzTeleOpBase extends LinearOpMode {
 
 
         if (isShooterOn) {
-            shooters.doFlyWheelPID();
-            //shooters.doTwoStageFlyWheelPID(WarmupSequence.TELEOP_TRANSITION_PERCENT);
+            shooters.doFlyWheelPID(pollenOffset);
         } else {
             shooters.stop();
         }
@@ -330,13 +335,17 @@ public abstract class BioBuzzTeleOpBase extends LinearOpMode {
 
         telemetry.addLine("Initializing shooters");
         telemetry.update();
-        shooters = new VelocityPIDFShooterGroup(hardwareMap, this);
-        shooters.setShootingLocation(ShootingZone.NOT_IN_SHOOTING_RANGE);
-        //shooters.enablePollenShooter(false);
+        shooters = FlywheelShooterGroup.create(hardwareMap, this);
+        shooters.setNectarShootingLocation(ShootingZone.NOT_IN_SHOOTING_RANGE);
+        shooters.setPollenShootingLocation(ShootingZone.MEDIUM);
+        if (shooters.getPollenShooter() instanceof VelocityPIDFShooter) {
+            ((VelocityPIDFShooter) shooters.getPollenShooter()).useSettlingGains();
+        }
 
         telemetry.addLine("Initializing intake");
         telemetry.update();
         intake = new Intake(hardwareMap, this);
+        feed = new PollenFeed(hardwareMap, intake, shooters.getPollenShooter());
 
         telemetry.addLine("Initializing triggers");
         telemetry.update();
